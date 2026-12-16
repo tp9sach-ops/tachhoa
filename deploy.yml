@@ -1,0 +1,36 @@
+name: Trien khai Apps Script
+
+on:
+  push:
+    branches: [main]
+    paths: ['Code.gs', 'Index.html', 'appsscript.json', '.github/workflows/deploy.yml']
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+      SCRIPT_ID: ${{ secrets.SCRIPT_ID }}
+      DEPLOYMENT_ID: AKfycbyj9X5f7YuxVOQLM0StYsKOFsdQPYdf7-GvU0VK8lJApg6SnjTS87GsOgfpKSxWxwoESA
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kiem tra file va secrets
+        run: |
+          for f in Code.gs Index.html appsscript.json; do
+            [ -f "$f" ] || { echo "Thieu file $f"; exit 1; }
+          done
+          [ -n "$CLASPRC_JSON" ] || { echo "Thieu secret CLASPRC_JSON"; exit 1; }
+          [ -n "$SCRIPT_ID" ] || { echo "Thieu secret SCRIPT_ID"; exit 1; }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install -g @google/clasp@2.4.2
+      - name: Day code va cap nhat ban trien khai
+        run: |
+          printf '%s' "$CLASPRC_JSON" > ~/.clasprc.json
+          mkdir build
+          cp Code.gs Index.html appsscript.json build/
+          printf '{"scriptId":"%s","rootDir":"build"}' "$SCRIPT_ID" > .clasp.json
+          clasp push -f
+          clasp deploy -i "$DEPLOYMENT_ID" -d "GitHub ${GITHUB_SHA::7}"
