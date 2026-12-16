@@ -3,7 +3,7 @@
 <body><p id="m">Đang tải…</p>
 <script>
 /* Lấy giao diện két tiền ở file gốc của repo, gắn thêm kết nối lưu dữ liệu và nút Kho */
-fetch('https://raw.githubusercontent.com/tp9sach-ops/tachhoa/main/Index%20(25).html').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(h){
+fetch('https://raw.githubusercontent.com/tp9sach-ops/tachhoa/main/Index.html').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(h){
   h=h.replace('<body>','<body><script src="api.js"><\/script>')
      .replace('<button class="ib" onclick="doiPin()">','<button class="ib" onclick="location.href=\'index.html\'">Kho</button><button class="ib" onclick="doiPin()">')
      .replace('</head>','<style>@media(max-width:430px){.top .brand{display:none}.ib{padding:0 8px}}</style></head>');
