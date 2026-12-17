@@ -19,22 +19,6 @@ window.google={script:{get run(){
   function k(){try{return localStorage.getItem('th_t')}catch(x){return''}}
   if(/ketca/.test(location.pathname)){if(!k())var t=setInterval(function(){if(k()){clearInterval(t);location.replace('index.html')}},400);return}
   document.addEventListener('DOMContentLoaded',function(){
-    /* khung nhập số lượng như trang tạo đơn khách sỉ: chạm cộng 1, giữ để mở */
-    var d=document.createElement('dialog');
-    d.style.cssText='width:100%;max-width:480px;margin:auto auto 0;border-radius:16px 16px 0 0;padding:16px';
-    d.innerHTML='<b></b><div style="display:flex;gap:8px;margin:12px 0"><button data-a="-1" aria-label="Giảm" style="width:56px;font-size:24px">−</button><input inputmode="decimal" aria-label="Số lượng" style="flex:1;margin:0;min-width:0;text-align:center;font-size:24px;font-weight:700"><button data-a="1" aria-label="Tăng" style="width:56px;font-size:24px">+</button></div><div style="display:flex;gap:8px;margin-bottom:12px"><button data-a="5" style="flex:1">+5</button><button data-a="10" style="flex:1">+10</button><button data-a="20" style="flex:1">+20</button></div><div style="display:flex;gap:8px"><button data-bo style="flex:1">Bỏ chọn</button><button data-ok class="pri" style="flex:2">Xong</button></div>';
-    document.body.appendChild(d);
-    var o=d.querySelector('input'),xong,luc=0,hoi0=window.hoi;
-    function dong(v){d.close();xong(v)}
-    window.hoi=function(t,v,cb){
-      if(t.indexOf('Số lượng ')!==0)return hoi0(t,v,cb);
-      d.querySelector('b').textContent=t;o.value=v;xong=cb;luc=Date.now();d.showModal();o.blur();d.querySelector('[data-ok]').focus()};
-    d.addEventListener('click',function(e){
-      if(e.target===d){if(Date.now()-luc>400)dong(o.value.trim());return}
-      var b=e.target.closest('button');if(!b)return;e.stopPropagation();
-      if(b.dataset.a)o.value=String(Math.max(0,r3(so(o.value)+Number(b.dataset.a)))).replace('.',',');
-      else dong(b.hasAttribute('data-bo')?'':o.value.trim())});
-    o.addEventListener('keydown',function(e){if(e.key==='Enter')dong(o.value.trim())});
     /* sửa lỗi thanh "Lưu phiếu" không ẩn khi đổi tab */
     var st=document.createElement('style');st.textContent='[hidden]{display:none!important}.tk .bar input{flex:1;min-width:0}.tk .bar select{width:42%;min-width:0}@media(max-width:700px){.tk .tw{max-height:none}}';document.head.appendChild(st);
     /* Tổng quan: ghi rõ số mã âm kho, tìm và lọc nhóm trong bảng tồn */
