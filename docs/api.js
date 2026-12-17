@@ -19,31 +19,22 @@ window.google={script:{get run(){
   function k(){try{return localStorage.getItem('th_t')}catch(x){return''}}
   if(/ketca/.test(location.pathname)){if(!k())var t=setInterval(function(){if(k()){clearInterval(t);location.replace('index.html')}},400);return}
   document.addEventListener('DOMContentLoaded',function(){
-    var st=document.createElement('style');
-    st.textContent=":root{--bg:#f7fafc;--p:#12557d;--so:#e6f1f8}@media(prefers-color-scheme:dark){:root{--bg:#0f1a21;--p:#6db8e0;--so:#213b4c}}"
-    +"body{font-family:'Be Vietnam Pro',system-ui,sans-serif;font-size:14px}"
-    +"header{background:linear-gradient(135deg,#12557d,#0b3a58);border:0;border-bottom:3px solid #c98a2c;flex-wrap:wrap;padding:9px 12px}header .brand{flex:1 0 100%;color:#fff;font-weight:800;font-size:16px}"
-    +"main{max-width:1100px;padding:12px}.card{border-radius:14px;box-shadow:0 2px 8px rgba(11,58,88,.1)}"
-    +".st{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px}.st .card{position:relative;overflow:hidden;font-size:11.5px;font-weight:700;color:var(--mu);text-transform:uppercase;padding:16px}"
-    +".st .card:before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#12557d,#c98a2c)}.st b{font-size:24px;font-weight:800;margin-top:4px}"
-    +".bar button{border-radius:20px;min-height:36px;font-size:12.5px}"
-    +".it{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;line-height:1.25;padding:10px 5px}.it:active{transform:scale(.96)}"
-    +".it i{font-style:normal;width:46px;height:46px;border-radius:50%;background:var(--so);color:var(--p);display:grid;place-items:center;font-weight:800;font-size:16px}"
-    +".it u{text-decoration:none;position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;border:1px solid var(--p);background:var(--c);display:grid;place-items:center;font-size:18px}"
-    +"th{font-size:12px;text-transform:uppercase}nav button{border-radius:10px;font-weight:700}"
-    +"@media(min-width:900px){body{padding-left:200px}nav{top:0;right:auto;width:200px;flex-direction:column;justify-content:flex-start;gap:4px;padding:14px 8px;background:#0b3a58;border:0}"
-    +"nav button{flex:none;text-align:left;font-size:14px;padding:10px 12px;background:none;color:#dbeaf4}nav button.on{background:#c98a2c;color:#fff}.cart{left:200px;bottom:0}}";
-    var f=document.createElement('link');f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap';
-    document.head.append(f,st);
-    var h=document.querySelector('header');if(!h)return;
-    h.insertAdjacentHTML('afterbegin','<b class="brand">🌸 Tách Hoa · Kho &amp; Kết ca</b>');
-    var ic={tq:'📊 ',ban:'🧋 ',kho:'📦 ',so:'📒 ',dat:'🛒 ',dl:'📁 '};for(var i in ic)TAB[i]=ic[i]+TAB[i];
-    var ve0=window.ve;window.ve=function(){ve0();document.querySelectorAll('[data-it]').forEach(function(b){
-      var n=(b.childNodes[0]&&b.textContent||'').replace(/^[\d.,\s]+/,'').trim(),q=b.querySelector('b.q');if(q)n=n.replace(q.textContent,'').trim();
-      b.insertAdjacentHTML('afterbegin',(b.dataset.it in cart?'<u data-tru>−</u>':'')+'<i>'+esc(n.slice(0,2).toUpperCase())+'</i>')})};
-    ['pointerdown','click'].forEach(function(n){document.addEventListener(n,function(e){
-      var u=e.target.closest('[data-tru]');if(!u)return;e.stopPropagation();
-      if(n==='click'){var c=u.parentNode.dataset.it;if(cart[c]>1)cart[c]--;else delete cart[c];ve()}},true)});
+    /* khung nhập số lượng như trang tạo đơn khách sỉ: chạm cộng 1, giữ để mở */
+    var d=document.createElement('dialog');
+    d.style.cssText='width:100%;max-width:480px;margin:auto auto 0;border-radius:16px 16px 0 0;padding:16px';
+    d.innerHTML='<b></b><div style="display:flex;gap:8px;margin:12px 0"><button data-a="-1" aria-label="Giảm" style="width:56px;font-size:24px">−</button><input inputmode="decimal" aria-label="Số lượng" style="flex:1;margin:0;min-width:0;text-align:center;font-size:24px;font-weight:700"><button data-a="1" aria-label="Tăng" style="width:56px;font-size:24px">+</button></div><div style="display:flex;gap:8px;margin-bottom:12px"><button data-a="5" style="flex:1">+5</button><button data-a="10" style="flex:1">+10</button><button data-a="20" style="flex:1">+20</button></div><div style="display:flex;gap:8px"><button data-bo style="flex:1">Bỏ chọn</button><button data-ok class="pri" style="flex:2">Xong</button></div>';
+    document.body.appendChild(d);
+    var o=d.querySelector('input'),xong,luc=0,hoi0=window.hoi;
+    function dong(v){d.close();xong(v)}
+    window.hoi=function(t,v,cb){
+      if(t.indexOf('Số lượng ')!==0)return hoi0(t,v,cb);
+      d.querySelector('b').textContent=t;o.value=v;xong=cb;luc=Date.now();d.showModal();o.blur();d.querySelector('[data-ok]').focus()};
+    d.addEventListener('click',function(e){
+      if(e.target===d){if(Date.now()-luc>400)dong(o.value.trim());return}
+      var b=e.target.closest('button');if(!b)return;e.stopPropagation();
+      if(b.dataset.a)o.value=String(Math.max(0,r3(so(o.value)+Number(b.dataset.a)))).replace('.',',');
+      else dong(b.hasAttribute('data-bo')?'':o.value.trim())});
+    o.addEventListener('keydown',function(e){if(e.key==='Enter')dong(o.value.trim())});
     var dn=window.dangNhap;window.dangNhap=function(){try{localStorage.removeItem('th_t')}catch(x){}dn()};
     /* nhận thêm mẫu "Báo cáo tồn kho hiện tại" làm tồn đầu kỳ */
     var nap0=window.nap;window.nap=function(file,loai){
@@ -53,6 +44,5 @@ window.google={script:{get run(){
         r=r.slice(a+1).filter(function(x){return x[0]&&typeof x[6]==='number'});
         ghi({t:'ton',cn:+$('cn').value,lines:r.map(function(x){return[String(x[0]),x[6],x[2]]})});hoi('Đã nạp '+r.length+' dòng',null,function(){})})};
       if(window.XLSX)return chay();var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=chay;s.onerror=loi;document.head.appendChild(s)};
-    ve();
   });
 })();
