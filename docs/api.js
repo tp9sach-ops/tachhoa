@@ -21,6 +21,24 @@ window.google={script:{get run(){
   document.addEventListener('DOMContentLoaded',function(){
     /* sửa lỗi thanh "Lưu phiếu" không ẩn khi đổi tab */
     var st=document.createElement('style');st.textContent='[hidden]{display:none!important}.tk .bar input{flex:1;min-width:0}.tk .bar select{width:42%;min-width:0}@media(max-width:700px){.tk .tw{max-height:none}}';document.head.appendChild(st);
+    /* dòng quy đổi khi gõ, chọn kho chuyển/nhận, căn thẳng hàng ô */
+    var cs=document.createElement('style');cs.textContent='.lst .rw{display:grid;grid-template-columns:minmax(0,1fr) 104px 82px}.rw .u,.rw .dv{width:82px}.rw .qd{min-height:1.4em;color:var(--p);font-weight:700}.ck2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ck2 select{display:block;width:100%}@media(max-width:480px){.lst .rw{grid-template-columns:minmax(0,1fr) 84px 76px;gap:6px}.rw .qi,.rw .u,.rw .dv{width:100%}}@media(min-width:900px){.bar.cats{flex-wrap:wrap;overflow:visible}}';document.head.appendChild(cs);
+    window.dvn=function(c){var q=quy(c)[0];return dvc[c]||(mode==='nhap'&&tab==='kho'&&q&&q[1]>1?q[0]:dv(c))};
+    var cap0=window.capNhat;window.capNhat=function(){cap0();if(tab==='ban')return;
+      document.querySelectorAll('.rw').forEach(function(r){var c=r.querySelector('[data-q]').dataset.q,o=r.querySelector('.qd'),t='';
+        if(!o){o=document.createElement('small');o.className='qd';r.firstElementChild.appendChild(o)}
+        if(c in cart){var u=dvn(c),q=cart[c],x=quy(c)[0];
+          t=f(q)+' '+u+(U(u)!==U(dv(c))?' = '+f(base(c,u,q))+' '+dv(c):x?' ≈ '+f(q/x[1])+' '+x[0]:'')}
+        o.textContent=t})};
+    var ve0=window.ve;window.ve=function(){ve0();
+      var b=document.querySelector('#m [data-cat]');if(b)b.parentNode.classList.add('cats');
+      $('cn').hidden=tab==='ck';
+      var d=document.querySelector('#m [data-dao]');if(!d)return;var cn=+$('cn').value;
+      var chon=function(id,nhan,v){return '<label>'+nhan+'<select id="'+id+'">'+CN.map(function(n,i){return '<option value="'+i+'"'+(i===v?' selected':'')+'>'+n+'</option>'}).join('')+'</select></label>'};
+      d.parentNode.innerHTML='<div class="ck2">'+chon('tu','Kho chuyển',cn)+chon('den','Kho nhận',1-cn)+'</div>'};
+    document.addEventListener('change',function(e){var t=e.target;
+      if(t.id==='tu'||t.id==='den'){$('cn').value=t.id==='tu'?+t.value:1-t.value;cart={};ve()}
+      else if(t.dataset.dv!=null)capNhat()});
     var dn=window.dangNhap;window.dangNhap=function(){try{localStorage.removeItem('th_t')}catch(x){}dn()};
     /* nhận thêm mẫu "Báo cáo tồn kho hiện tại" làm tồn đầu kỳ */
     var nap0=window.nap;window.nap=function(file,loai){
