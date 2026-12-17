@@ -48,7 +48,7 @@ window.google={script:{get run(){
         r=r.slice(a+1).filter(function(x){return x[0]&&typeof x[6]==='number'});
         ghi({t:'ton',cn:+$('cn').value,lines:r.map(function(x){return[String(x[0]),x[6],x[2]]})});hoi('Đã nạp '+r.length+' dòng',null,function(){})})};
       if(window.XLSX)return chay();var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=chay;s.onerror=loi;document.head.appendChild(s)};
-    var ct=document.createElement('script');ct.src='congthuc.js';document.body.appendChild(ct);
+    var ct=document.createElement('script');ct.src='congthuc.js?v=2';document.body.appendChild(ct);
     ve();
   });
 })();
