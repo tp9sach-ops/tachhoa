@@ -41,39 +41,67 @@ window.google={script:{get run(){
   window.xoaCheDoToi();
 })();
 
-/* ===== 2. Đang mở trong Zalo: hiện nút chuyển sang trình duyệt ===== */
+/* ===== 2. ZALO-OPEN (theo minigame2): mở trong Zalo thì hiện bảng "MỞ BẰNG TRÌNH DUYỆT" ngay khi vào trang =====
+   Android: intent:// mở trình duyệt mặc định. iPhone: x-safari-https:// mở Safari. Nếu sau ~1,6 giây trang vẫn còn ở Zalo thì hiện hướng dẫn bấm dấu ⋯ + nút Sao chép liên kết.
+   Chọn "Tiếp tục trong Zalo": nhớ trong phiên, không hỏi lại. Thử trên máy tính: thêm ?zalo=1 vào link. Tắt hẳn: ?noz=1. */
 (function(){
-  var ua=navigator.userAgent||'';
-  if(!/zalo/i.test(ua))return;
-  function chep(s,cb){
-    function cu(){var a=document.createElement('textarea');a.value=s;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand('copy')}catch(x){}a.remove();cb(ok)}
-    try{navigator.clipboard.writeText(s).then(function(){cb(true)},cu)}catch(x){cu()}
+  'use strict';
+  var UA=navigator.userAgent||'',Q=location.search;
+  if(/[?&]noz=1/.test(Q))return;
+  if(!(/Zalo/i.test(UA)||/[?&]zalo=1/.test(Q)))return;
+  var IOS=/iPhone|iPad|iPod/i.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),AND=/Android/i.test(UA);
+  var OV=null,opened=false;
+  var MARK='<svg viewBox="226 46 400 400" width="64" height="64" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"><path d="M408 235C370 225 318 172 324 128C330 85 362 65 395 65C432 66 458 85 468 115"/><path d="M436 140C458 112 500 108 530 135C565 168 562 215 532 240C500 262 455 240 410 240"/><path d="M306 122C270 135 254 170 260 200C265 232 290 250 315 256"/><path d="M418 238C450 218 500 228 512 258C524 295 485 332 420 324"/><path d="M548 165C580 240 570 335 505 385C455 422 385 425 355 405C332 388 330 355 332 285"/><path d="M566 262C598 250 620 270 615 295C610 322 583 332 555 325"/><path d="M412 280L250 282C230 284 232 310 255 312L290 312"/><path d="M405 234L378 172M405 234L405 160M405 234L432 172M405 234L448 200"/></g><g fill="#fff"><circle cx="376" cy="168" r="13"/><circle cx="405" cy="155" r="13"/><circle cx="434" cy="168" r="13"/><circle cx="450" cy="198" r="13"/><circle cx="427" cy="381" r="20"/><circle cx="470" cy="355" r="18"/><circle cx="457" cy="382" r="10"/></g></svg>';
+
+  function target(){return location.href.split('#')[0].replace(/([?&])zalo=1(&|$)/,function(m,a,b){return b?a:''}).replace(/[?&]$/,'')}
+  function mk(tag,css,html){var e=document.createElement(tag);if(css)e.style.cssText=css;if(html!=null)e.innerHTML=html;return e}
+  function copyText(t){
+    try{var ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);document.execCommand('copy');ta.remove()}catch(e){}
+    try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(function(){})}catch(e){}
   }
-  function banner(){
-    try{if(sessionStorage.getItem('zl_off'))return}catch(x){}
-    var st=document.createElement('style');
-    st.textContent='#zlb{background:#fff3cd;color:#5a4300;font:14px/1.45 system-ui,sans-serif;padding:10px 12px;border-bottom:1px solid #e6c866;position:relative;z-index:99999}#zlb b{display:block;font-size:15px}#zlb div{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}#zlb button{font:inherit;font-weight:600;min-height:40px;padding:6px 12px;border:1px solid #c9a227;border-radius:9px;background:#fff;color:#5a4300}#zlb button.p{background:#1d6a94;border-color:#1d6a94;color:#fff}#zlb p{margin:8px 0 0}';
-    document.head.appendChild(st);
-    var d=document.createElement('div');d.id='zlb';
-    d.innerHTML='<b>Bạn đang mở trong Zalo</b>Zalo hay làm mất đăng nhập và lỗi hiển thị. Nên mở bằng trình duyệt (Chrome, Safari).<div><button class="p" data-z="mo">Mở bằng trình duyệt</button><button data-z="chep">Sao chép liên kết</button><button data-z="ve">Để sau</button></div><p id="zlh" hidden></p>';
-    document.body.insertBefore(d,document.body.firstChild);
-    var h=d.querySelector('#zlh');
-    function huong(){h.hidden=false;h.textContent='Nếu chưa tự mở được: bấm dấu ⋯ (góc trên bên phải của Zalo) rồi chọn "Mở bằng trình duyệt" hoặc "Mở bằng Safari". Hoặc bấm Sao chép liên kết rồi dán vào Chrome/Safari.'}
-    d.addEventListener('click',function(e){
-      var b=e.target.closest('button');if(!b)return;var z=b.dataset.z,u=location.href;
-      if(z==='mo'){
-        if(/android/i.test(ua))location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme='+location.protocol.replace(':','')+';action=android.intent.action.VIEW;end';
-        else if(/iphone|ipad|ipod/i.test(ua))location.href=u.replace(/^http/,'googlechrome');
-        else window.open(u,'_blank');
-        setTimeout(huong,1200);
-      }else if(z==='chep'){
-        chep(u,function(ok){b.textContent=ok?'Đã chép, hãy dán vào trình duyệt':'Không chép được';if(!ok)huong()});
-      }else if(z==='ve'){
-        try{sessionStorage.setItem('zl_off','1')}catch(x){}d.remove();
-      }
-    });
+  function remember(){try{sessionStorage.setItem('zl_ok','1')}catch(e){}}
+  function remembered(){try{return sessionStorage.getItem('zl_ok')==='1'}catch(e){return false}}
+  function close(){if(OV){OV.remove();OV=null}}
+  window.addEventListener('pagehide',function(){opened=true});
+  document.addEventListener('visibilitychange',function(){if(document.hidden)opened=true});
+
+  function openExternal(hint){
+    var u=target(),href,a,top=false;
+    opened=false;
+    try{top=window.top!==window}catch(e){top=true}
+    if(AND)href='intent://'+u.replace(/^https?:\/\//i,'')+'#Intent;scheme='+(/^https:/i.test(u)?'https':'http')+';action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end';
+    else if(IOS)href='x-safari-'+u;
+    else{try{window.open(u,'_blank')}catch(e){}href=''}
+    if(href){
+      try{a=document.createElement('a');a.href=href;a.target=top?'_top':'_self';a.rel='noopener';a.style.display='none';document.body.appendChild(a);a.click();a.remove()}
+      catch(e){try{location.href=href}catch(x){}}
+    }
+    setTimeout(function(){if(!opened&&hint)hint.style.display='block'},1600);
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',banner);else banner();
+
+  var BTN='display:block;width:100%;box-sizing:border-box;font:inherit;font-size:17px;font-weight:800;border:0;border-radius:16px;padding:14px 16px;margin:0 0 10px;cursor:pointer;touch-action:manipulation;';
+  var GOLD=BTN+'color:#08283c;background:linear-gradient(#f0d58a,#d9b25f);border-bottom:5px solid #a9822f;';
+  var GHOST=BTN+'color:#fff;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.4);font-size:16px;';
+
+  function show(){
+    var browser=IOS?'Safari':'Chrome / trình duyệt';
+    close();
+    OV=mk('div','position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:22px;box-sizing:border-box;background:radial-gradient(circle at 20% 15%,#1b6290 0%,#0f4263 50%,#08283c 100%);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;text-align:center;overflow:auto');
+    var box=mk('div','width:100%;max-width:360px');
+    box.appendChild(mk('div','width:88px;height:88px;margin:0 auto 14px;border-radius:26px;background:#74a6c9;display:grid;place-items:center;box-shadow:0 14px 30px -10px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.4)',MARK));
+    box.appendChild(mk('h2','margin:0 0 10px;font-size:23px;line-height:1.25;font-weight:800;color:#f3e6bd','Mở bằng trình duyệt để dùng Tách Hoa'));
+    box.appendChild(mk('p','margin:0 0 16px;font-size:15.5px;line-height:1.5;font-weight:500;color:#dcebf5','Bạn đang mở link trong <b>Zalo</b>. Zalo hay làm mất đăng nhập, lỗi hiển thị và không tải được file Excel. Bấm nút bên dưới để mở bằng <b>'+browser+'</b>.'));
+    var hint=mk('div','display:none;margin:2px 0 12px;padding:12px;border-radius:12px;background:rgba(0,0,0,.28);font-size:14px;line-height:1.5;font-weight:500;color:#dcebf5;text-align:left','Chưa tự mở được? Bấm dấu <b>⋯</b> (hoặc <b>⋮</b>) ở góc trên bên phải của Zalo, chọn <b>«Mở bằng trình duyệt»</b>. Hoặc bấm <b>Sao chép liên kết</b> rồi dán vào '+browser+'.');
+    var b1=mk('button',GOLD,'MỞ BẰNG TRÌNH DUYỆT'),b2=mk('button',GHOST,'Sao chép liên kết'),b3=mk('button','display:block;margin:6px auto 0;background:none;border:0;color:#bcd8e9;font:inherit;font-size:14px;font-weight:700;text-decoration:underline;padding:8px;cursor:pointer','Tiếp tục trong Zalo');
+    b1.type=b2.type=b3.type='button';
+    b1.onclick=function(){openExternal(hint)};
+    b2.onclick=function(){copyText(target());b2.textContent='Đã sao chép – dán vào trình duyệt';hint.style.display='block'};
+    b3.onclick=function(){remember();close()};
+    box.appendChild(b1);box.appendChild(b2);box.appendChild(hint);box.appendChild(b3);
+    OV.appendChild(box);document.body.appendChild(OV);
+  }
+  function start(){if(!remembered()||/[?&]zalo=1/.test(Q))show()}
+  if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();
 
 /* Đăng nhập ở trang két tiền xong thì về trang Tổng quan */
