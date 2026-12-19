@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Tách Hoa Kho</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light"><meta name="theme-color" content="#1d6a94">
 <style>
-:root{--bg:#f2f6f8;--c:#fff;--ink:#132530;--mu:#5b7080;--ln:#cbd8e0;--p:#1d6a94;--on:#fff;--so:#e2eff7;--bad:#c0362c}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1a21;--c:#182730;--ink:#e6eef3;--mu:#9bb0be;--ln:#31485a;--p:#6db8e0;--on:#08202e;--so:#213b4c;--bad:#ff8a80}}
+:root{color-scheme:only light;--bg:#f2f6f8;--c:#fff;--ink:#132530;--mu:#5b7080;--ln:#cbd8e0;--p:#1d6a94;--on:#fff;--so:#e2eff7;--bad:#c0362c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,sans-serif;padding:0 0 calc(150px + env(safe-area-inset-bottom))}
 button,input,select{font:inherit;font-size:16px;color:inherit;background:var(--c);border:1px solid var(--ln);border-radius:9px;min-height:42px;padding:6px 10px}
 button{font-weight:600;cursor:pointer}.on,.pri{background:var(--p);border-color:var(--p);color:var(--on)}
@@ -59,7 +59,7 @@ main{max-width:1180px;padding:20px 24px}
 <header><select id="cn" aria-label="Cửa hàng"></select><input type="date" id="ngay" aria-label="Ngày"><button class="kt" aria-label="Két tiền" onclick="location.href='ketca.html'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg><span class="kl">Két tiền</span></button></header>
 <main id="m"></main><div class="cart" id="cart" hidden></div><nav id="nav"></nav>
 <dialog id="dl"><form method="dialog"><p id="dt"></p><input id="di" inputmode="decimal"><button value="ok" class="pri">Đồng ý</button> <button value="">Hủy</button></form></dialog>
-<script src="api.js?v=4"></script>
+<script src="api.js?v=5"></script>
 <script>
 function r3(n){return Math.round(n*1000)/1000}
 function doc(s,dv){
