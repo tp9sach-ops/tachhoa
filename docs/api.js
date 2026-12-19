@@ -48,8 +48,8 @@ window.google={script:{get run(){
         r=r.slice(a+1).filter(function(x){return x[0]&&typeof x[6]==='number'});
         ghi({t:'ton',cn:+$('cn').value,lines:r.map(function(x){return[String(x[0]),x[6],x[2]]})});hoi('Đã nạp '+r.length+' dòng',null,function(){})})};
       if(window.XLSX)return chay();var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=chay;s.onerror=loi;document.head.appendChild(s)};
-    /* nạp lần lượt: công thức -> danh mục -> kiểm tồn */
-    (function nap(L){var f=L.shift();if(!f)return ve();var x=document.createElement('script');x.src=f;x.onload=function(){nap(L)};x.onerror=function(){nap(L)};document.body.appendChild(x)})(['congthuc.js?v=2','danhmuc.js?v=1','kiemkho.js?v=1']);
+    /* nạp lần lượt: công thức -> danh mục -> bảng giá -> kiểm tồn */
+    (function nap(L){var f=L.shift();if(!f)return ve();var x=document.createElement('script');x.src=f;x.onload=function(){nap(L)};x.onerror=function(){nap(L)};document.body.appendChild(x)})(['congthuc.js?v=2','danhmuc.js?v=1','banggia.js?v=1','kiemkho.js?v=2']);
     ve();
   });
 })();
