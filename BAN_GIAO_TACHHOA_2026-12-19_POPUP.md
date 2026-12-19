@@ -33,3 +33,8 @@ Biến CSS cũ (--bg --c --ink --mu --ln --p --on --so --bad), id `cn`/`ngay`, l
 - `docs/kiemkho.js` (#xg) và `docs/nangcap.js` (xuất sổ chế biến) trước đây thoát im lặng khi không có dòng nào nên bấm "Tải file Excel" không có gì xảy ra. Đã bỏ chặn: chưa có dữ liệu thì tải file mẫu trống (đủ tiêu đề, 2 sheet "Dữ liệu dùng để import" và "Dữ liệu mẫu").
 - Đã thử Chrome thật với nhật ký rỗng: tồn đầu kỳ, nhập mua hàng, sổ chế biến đều tải được; tiêu đề khớp file mẫu.
 - Phiên bản: api.js?v=10, kiemkho.js?v=4, nangcap.js?v=4. Chưa thử trên Zalo/Android/iPhone thật.
+
+## Cập nhật (phiên 5, lần 3): form phiếu Kiểm tồn dùng đơn vị chẵn/lẻ
+- `docs/kiemkho.js`: mỗi dòng hàng trong phiếu chỉ còn 1 ô số lượng + 1 ô chọn đơn vị (đơn vị chuẩn + các đơn vị quy đổi). Đơn vị mặc định theo nút Lẻ/Chẵn (`DV.pick`), có nút Lẻ/Chẵn ngay trên form. Dưới tên hàng hiện "≈ x đơn vị chuẩn" khi chọn đơn vị khác đơn vị chuẩn. Bỏ ô "lẻ" + chọn đơn vị phụ cũ.
+- Dạng lưu không đổi: `[mã, tổng(đơn vị chuẩn), a, b, ub, giá]`; đơn vị chuẩn thì a=số lượng, đơn vị khác thì b=số lượng, ub=đơn vị. Phiếu cũ có cả a và b được đọc lại thành tổng theo đơn vị chuẩn.
+- Đã thử Chrome thật: chọn Chẵn thì mặc định Chai/Khay..., nhập 2 Chai = 2000 ML, 500 ML giữ nguyên, lưu đúng. Phiên bản kiemkho.js?v=5, api.js?v=11.
