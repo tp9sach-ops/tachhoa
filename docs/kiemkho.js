@@ -74,7 +74,7 @@ function canhBao(loai,l,x){var w=[],it=item(l.c),u=it.u,t=tong(l),fs=(it.subs||[
  if((l.a!=null&&l.a<0)||(l.b!=null&&l.b<0))w.push(['err','Số âm không hợp lệ']);
  if(it.custom)w.push(['warn','Sản phẩm thêm ngoài danh mục chuẩn, kiểm tra mã trước khi nhập vào phần mềm']);
  if(l.b&&l.ub){var f=fac(l.c,l.ub);if(f<1&&l.b*f>=1)w.push(['warn','Phần lẻ '+fn(l.b)+' '+un(l.ub)+' đã đủ '+fn(l.b*f,2)+' '+un(u)+', hãy gộp vào ô chính (nghi sai đơn vị)'])}
- if(INT[u]&&!l.b&&l.a!=null&&Math.abs(l.a-Math.round(l.a))>1e-9)w.push(['warn',un(u)+' là đơn vị đếm, không nên có số lẻ'+(it.subs.length?' (dùng ô lẻ bên cạnh)':'')]);
+ var lg=leGoi(l,it);if(lg)w.push(['warn',lg]);
  if(t>((u==='GR'||u==='ML')?300000:5000))w.push(['warn','Số rất lớn ('+fn(t)+' '+un(u)+'), kiểm tra lại đơn vị']);
  var hs=x.hist||[];if(hs.length&&t>0){var ref=hs[hs.length-1].t;if(ref>0){var r=t/ref;if(r>=5||r<=0.2){var kg=fs.some(function(f){return Math.abs(r/f-1)<0.12||Math.abs(r*f-1)<0.12});
   w.push(['warn',(kg?'Nghi nhầm đơn vị: ':'Chênh lớn so với lần trước: ')+fn(t)+' so với '+fn(ref)+' '+un(u)+' ('+dmy(hs[hs.length-1].day)+')'])}}}
@@ -83,6 +83,16 @@ function canhBao(loai,l,x){var w=[],it=item(l.c),u=it.u,t=tong(l),fs=(it.subs||[
  if(loai!=='kk'&&l.g!=null){if(l.g<0)w.push(['err','Đơn giá âm']);var gs=(x.hist||[]).filter(function(h){return h.g>0});
   if(l.g>0&&gs.length){var pg=gs[gs.length-1].g,rg=l.g/pg;if(rg>=3||rg<=1/3)w.push(['warn','Đơn giá lệch nhiều so với lần trước ('+fn(pg,0)+' đ), nghi sai đơn vị giá'])}}
  return w}
+/* số lẻ ở đơn vị đếm (hộp, chai, khay, cái...): hướng dẫn đổi sang đơn vị nhỏ hơn và nhập số nguyên */
+var MEAS={ML:1,GR:1,KG:1,L:1,LIT:1};
+function leGoi(l,it){var q,u;if(l.b!=null&&l.ub){q=l.b;u=l.ub}else if(l.a!=null){q=l.a;u=it.u}else return null;
+ if(MEAS[u]||Math.abs(q-Math.round(q))<1e-9)return null;
+ var fu=fac(l.c,u),best=null,small=null;
+ unitsOf(l.c).forEach(function(x){if(x.u===u||!(x.f<fu*(1-1e-9)))return;var v=q*fu/x.f;if(!small||x.f<small.x.f)small={x:x,v:v};if(v>=0.999&&(!best||x.f>best.x.f))best={x:x,v:v}});
+ var b=best||small;
+ if(!b)return 'Đang là số lẻ '+fn(q)+' '+un(u)+', nhưng '+un(u)+' đếm theo số nguyên. Hãy nhập '+(Math.floor(q)>0?Math.floor(q)+' hoặc '+Math.ceil(q):'1')+' vào ô số lượng.';
+ var n=Math.round(b.v),ex=Math.abs(b.v-n)<=0.05;
+ return 'Đang là số lẻ '+fn(q)+' '+un(u)+'. Hãy đổi ô đơn vị (bên phải ô số lượng) từ "'+un(u)+'" sang "'+un(b.x.u)+'" rồi nhập '+fn(n)+(ex?'':' (làm tròn, số thực là khoảng '+fn(b.v,2)+')')+'.'}
 function ctxOf(loai,i,day,c,k,G){G=G||gop(i,day,k);var can=null;if(loai==='kk'&&G.P&&G.P[c]!=null){var xb=pmode(G.P)==='xb';can=xb?(G.O[c]==null?null:r4(G.O[c]+(G.N[c]||0)+G.P[c])):G.P[c]}
  return {hist:lichSu(loai,i,c,day,k),O:loai==='kk'&&G.O[c]!=null?G.O[c]:null,N:G.N[c]||0,can:can}}
 function canhBaoDoc(d){var G=gop(d.cn,d.cur.day,d.k),out=[];
