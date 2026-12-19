@@ -118,7 +118,7 @@ function luuCb(){var Z=snap(),mk=function(w){return F[w].map(function(l,j){retur
   post(e,function(){F=null;ve();hoi('Đã lưu chế biến. Tạo phiếu Nhập hàng cho '+out.length+' thành phẩm và tải file Excel nhập mua để cập nhật vào phần mềm bán hàng cho khớp số?',null,function(){taoNhap(e)})})};
  if(am.length)hoi(am.length+' NVL thô bị âm kho sau khi trừ ('+am.slice(0,3).map(function(r){return it(r[0]).n}).join(', ')+'). Có thể chưa nhập tồn đầu kỳ. Vẫn lưu?',null,go);else go()}
 function xlsNhap(rec){loadX(function(){var H=['Mã hàng hóa (*)','Tên hàng hoá','Mã đơn vị tính (*)','Tên đơn vị tính','Số lượng (*)','Đơn giá','Giảm giá (%)','Tiền giảm giá','Vat','Tiền vat','Ghi chú','Tổng'],
- A=[H,['item_id','item_name','unit_id','unit_name','quantity','price','discount','discount_amount','vat','amount_vat','note','sub_total']].concat(rec.out.map(function(r){var x=it(r[0]);return [r[0],x.n,x.u,V.name(x.u),r[1],'','','','','','','']})),
+ A=[H,['item_id','item_name','unit_id','unit_name','quantity','price','discount','discount_amount','vat','amount_vat','note','sub_total']].concat(rec.out.map(function(r){var x=it(r[0]);return [r[0],x.n,x.u,V.name(x.u),r[1],0,'','','','','','']})),
  mau=[H,['SP001','Sản phẩm 1','DVT001','Đơn vị tính 1',1,10000,10,1000,10,null,'Ghi chú',null]],wb=XLSX.utils.book_new(),w1=XLSX.utils.aoa_to_sheet(A);
  w1['!cols']=A[0].map(function(){return {wch:22}});XLSX.utils.book_append_sheet(wb,w1,'Dữ liệu dùng để import');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(mau),'Dữ liệu mẫu');
  window.thWriteXlsx(wb,'NHAP_MUA_HANG_'+KHO[rec.cn].ma+'_'+ymd(rec.day)+'_CHE_BIEN.xlsx')})}

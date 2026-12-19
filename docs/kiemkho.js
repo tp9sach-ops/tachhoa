@@ -214,9 +214,9 @@ function xuatDlg(l){var d=dlg('<h3>Xuất Excel · '+LOAI[l]+'</h3><label>Chọn
  function info(){var x=rows();qs(d,'#xi').textContent='Số mã hàng: '+x.r.length+(x.r.length?'':' (chưa có dữ liệu: sẽ tải file mẫu trống để điền)')}
  d.addEventListener('change',info);info();
  qs(d,'#xg').addEventListener('click',function(){var x=rows();loadX(function(){var wb=XLSX.utils.book_new(),ma=D.kho[x.i].ma,dy=ymd($('ngay').value),A,mau,name;
-  if(l==='tdk'){A=[['Mã hàng hóa(*)','Tên hàng hoá','Mã đơn vị tính(*)','Số lượng','Giá']].concat(x.r.map(function(o){var it=item(o.c);return [o.c,it.n,it.u,o.q,o.g==null?'':o.g]}));mau=[A[0],['AAA','Hàng hoá A','THUNG',10,10000]];name='MAU_NHAP_TON_DAU_KY_'+ma+'_'+dy+'.xlsx'}
+  if(l==='tdk'){A=[['Mã hàng hóa(*)','Tên hàng hoá','Mã đơn vị tính(*)','Số lượng','Giá']].concat(x.r.map(function(o){var it=item(o.c);return [o.c,it.n,it.u,o.q,o.g==null?0:o.g]}));mau=[A[0],['AAA','Hàng hoá A','THUNG',10,10000]];name='MAU_NHAP_TON_DAU_KY_'+ma+'_'+dy+'.xlsx'}
   else{var H=['Mã hàng hóa (*)','Tên hàng hoá','Mã đơn vị tính (*)','Tên đơn vị tính','Số lượng (*)','Đơn giá','Giảm giá (%)','Tiền giảm giá','Vat','Tiền vat','Ghi chú','Tổng'];
-   A=[H,['item_id','item_name','unit_id','unit_name','quantity','price','discount','discount_amount','vat','amount_vat','note','sub_total']].concat(x.r.map(function(o){var it=item(o.c);return [o.c,it.n,it.u,un(it.u),o.q,o.g==null?'':o.g,'','','','','','']}));
+   A=[H,['item_id','item_name','unit_id','unit_name','quantity','price','discount','discount_amount','vat','amount_vat','note','sub_total']].concat(x.r.map(function(o){var it=item(o.c);return [o.c,it.n,it.u,un(it.u),o.q,o.g==null?0:o.g,'','','','','','']}));
    mau=[H,['SP001','Sản phẩm 1','DVT001','Đơn vị tính 1',1,10000,10,1000,10,null,'Ghi chú',null]];name='NHAP_MUA_HANG_'+ma+'_'+dy+'.xlsx'}
   var w1=XLSX.utils.aoa_to_sheet(A);w1['!cols']=A[0].map(function(){return {wch:22}});XLSX.utils.book_append_sheet(wb,w1,'Dữ liệu dùng để import');
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(mau),'Dữ liệu mẫu');save(wb,name);d.close()})})}
