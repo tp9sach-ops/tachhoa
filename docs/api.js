@@ -14,6 +14,68 @@ window.google={script:{get run(){
   return p;
 }}};
 
+/* ===== 1. Nhớ đăng nhập: chép mã đăng nhập ra cookie 400 ngày, mất localStorage vẫn tự khôi phục ===== */
+(function(){
+  var KEY='th_t',CK='th_tk',DIR=location.pathname.replace(/[^\/]*$/,'')||'/';
+  function ckGet(){var m=document.cookie.match(/(?:^|;\s*)th_tk=([^;]*)/);return m?decodeURIComponent(m[1]):''}
+  function ckSet(v){try{document.cookie=CK+'='+encodeURIComponent(v)+';max-age=34560000;path='+DIR+';SameSite=Lax'+(location.protocol==='https:'?';Secure':'')}catch(x){}}
+  function ckDel(){try{document.cookie=CK+'=;max-age=0;path='+DIR}catch(x){}}
+  var ls=null,t='';
+  try{ls=window.localStorage;t=ls.getItem(KEY)||''}catch(x){ls=null}
+  var c=ckGet();
+  if(!t&&c){t=c;try{ls.setItem(KEY,c)}catch(x){}}
+  if(t)ckSet(t);
+  try{
+    var si=Storage.prototype.setItem,ri=Storage.prototype.removeItem;
+    Storage.prototype.setItem=function(k,v){si.apply(this,arguments);if(this===ls&&k===KEY)ckSet(v)};
+    Storage.prototype.removeItem=function(k){ri.apply(this,arguments);if(this===ls&&k===KEY)ckDel()};
+  }catch(x){}
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(x){}
+})();
+
+/* ===== 3. Luôn nền sáng: khóa color-scheme, bỏ mọi luật chế độ tối ===== */
+(function(){
+  if(!document.querySelector('meta[name=color-scheme]')){var m=document.createElement('meta');m.name='color-scheme';m.content='light';document.head.appendChild(m)}
+  var s=document.createElement('style');s.textContent=':root{color-scheme:only light}html{background:#f2f6f8}';document.head.appendChild(s);
+  window.xoaCheDoToi=function(){[].forEach.call(document.styleSheets,function(sh){try{var r=sh.cssRules;for(var i=r.length-1;i>=0;i--){if(r[i].media&&/prefers-color-scheme\s*:\s*dark/i.test(r[i].media.mediaText))sh.deleteRule(i)}}catch(x){}})};
+  window.xoaCheDoToi();
+})();
+
+/* ===== 2. Đang mở trong Zalo: hiện nút chuyển sang trình duyệt ===== */
+(function(){
+  var ua=navigator.userAgent||'';
+  if(!/zalo/i.test(ua))return;
+  function chep(s,cb){
+    function cu(){var a=document.createElement('textarea');a.value=s;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand('copy')}catch(x){}a.remove();cb(ok)}
+    try{navigator.clipboard.writeText(s).then(function(){cb(true)},cu)}catch(x){cu()}
+  }
+  function banner(){
+    try{if(sessionStorage.getItem('zl_off'))return}catch(x){}
+    var st=document.createElement('style');
+    st.textContent='#zlb{background:#fff3cd;color:#5a4300;font:14px/1.45 system-ui,sans-serif;padding:10px 12px;border-bottom:1px solid #e6c866;position:relative;z-index:99999}#zlb b{display:block;font-size:15px}#zlb div{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}#zlb button{font:inherit;font-weight:600;min-height:40px;padding:6px 12px;border:1px solid #c9a227;border-radius:9px;background:#fff;color:#5a4300}#zlb button.p{background:#1d6a94;border-color:#1d6a94;color:#fff}#zlb p{margin:8px 0 0}';
+    document.head.appendChild(st);
+    var d=document.createElement('div');d.id='zlb';
+    d.innerHTML='<b>Bạn đang mở trong Zalo</b>Zalo hay làm mất đăng nhập và lỗi hiển thị. Nên mở bằng trình duyệt (Chrome, Safari).<div><button class="p" data-z="mo">Mở bằng trình duyệt</button><button data-z="chep">Sao chép liên kết</button><button data-z="ve">Để sau</button></div><p id="zlh" hidden></p>';
+    document.body.insertBefore(d,document.body.firstChild);
+    var h=d.querySelector('#zlh');
+    function huong(){h.hidden=false;h.textContent='Nếu chưa tự mở được: bấm dấu ⋯ (góc trên bên phải của Zalo) rồi chọn "Mở bằng trình duyệt" hoặc "Mở bằng Safari". Hoặc bấm Sao chép liên kết rồi dán vào Chrome/Safari.'}
+    d.addEventListener('click',function(e){
+      var b=e.target.closest('button');if(!b)return;var z=b.dataset.z,u=location.href;
+      if(z==='mo'){
+        if(/android/i.test(ua))location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme='+location.protocol.replace(':','')+';action=android.intent.action.VIEW;end';
+        else if(/iphone|ipad|ipod/i.test(ua))location.href=u.replace(/^http/,'googlechrome');
+        else window.open(u,'_blank');
+        setTimeout(huong,1200);
+      }else if(z==='chep'){
+        chep(u,function(ok){b.textContent=ok?'Đã chép, hãy dán vào trình duyệt':'Không chép được';if(!ok)huong()});
+      }else if(z==='ve'){
+        try{sessionStorage.setItem('zl_off','1')}catch(x){}d.remove();
+      }
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',banner);else banner();
+})();
+
 /* Đăng nhập ở trang két tiền xong thì về trang Tổng quan */
 (function(){
   function k(){try{return localStorage.getItem('th_t')}catch(x){return''}}
@@ -48,8 +110,8 @@ window.google={script:{get run(){
         r=r.slice(a+1).filter(function(x){return x[0]&&typeof x[6]==='number'});
         ghi({t:'ton',cn:+$('cn').value,lines:r.map(function(x){return[String(x[0]),x[6],x[2]]})});hoi('Đã nạp '+r.length+' dòng',null,function(){})})};
       if(window.XLSX)return chay();var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=chay;s.onerror=loi;document.head.appendChild(s)};
-    /* nạp lần lượt: công thức -> danh mục -> bảng giá -> kiểm tồn */
-    (function nap(L){var f=L.shift();if(!f)return ve();var x=document.createElement('script');x.src=f;x.onload=function(){nap(L)};x.onerror=function(){nap(L)};document.body.appendChild(x)})(['congthuc.js?v=2','danhmuc.js?v=1','banggia.js?v=1','kiemkho.js?v=2']);
+    /* nạp lần lượt: công thức -> danh mục -> bảng giá -> kiểm tồn -> đơn vị -> nâng cấp (nhóm nút, chế biến, thống kê đặt hàng) */
+    (function nap(L){var f=L.shift();if(!f){window.xoaCheDoToi&&window.xoaCheDoToi();return ve()}var x=document.createElement('script');x.src=f;x.onload=function(){window.xoaCheDoToi&&window.xoaCheDoToi();nap(L)};x.onerror=function(){nap(L)};document.body.appendChild(x)})(['congthuc.js?v=2','danhmuc.js?v=1','banggia.js?v=1','kiemkho.js?v=2','donvi.js?v=1','nangcap.js?v=1']);
     ve();
   });
 })();
