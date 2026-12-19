@@ -104,6 +104,44 @@ window.google={script:{get run(){
   if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();
 
+/* ===== 4. XUẤT EXCEL: thư viện chép sẵn trong repo (không phụ thuộc CDN) + tải file chắc chắn hơn ===== */
+(function(){
+  var BASE=(document.currentScript&&document.currentScript.src||'').replace(/[^\/]*$/,'');
+  var MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  function nap(urls,test,ok,no){
+    if(test())return ok();
+    var i=0;(function th(){
+      if(i>=urls.length)return no&&no();
+      var s=document.createElement('script');s.src=urls[i++];
+      s.onload=function(){test()?ok():th()};s.onerror=function(){s.remove();th()};document.head.appendChild(s);
+    })();
+  }
+  window.thLoadX=function(ok,no){nap([BASE+'xlsx.full.min.js','https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js','https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'],function(){return !!window.XLSX},ok,no||function(){alert('Không tải được thư viện Excel, kiểm tra mạng')})};
+  window.thLoadExcelJS=function(ok,no){nap([BASE+'exceljs.min.js','https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js','https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js'],function(){return !!window.ExcelJS},ok,no||function(){alert('Không tải được thư viện Excel, kiểm tra mạng')})};
+  /* lưu file: iPhone dùng bảng chia sẻ; còn lại tải trực tiếp, kèm nút dự phòng nếu máy chặn tải */
+  window.thSave=function(blob,name){
+    var ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    function manual(){
+      var u=URL.createObjectURL(blob),d=document.createElement('div');
+      d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:2147483000;background:#08283c;color:#fff;border-radius:14px;padding:12px 14px;font:14px/1.45 system-ui,sans-serif;box-shadow:0 14px 40px rgba(0,0,0,.4)';
+      d.innerHTML='File <b></b> đã tạo xong. Nếu máy chưa tự tải, bấm <a target="_blank" rel="noopener" style="color:#f3e6bd;font-weight:700">vào đây để mở / lưu file</a>. Nếu đang dùng Zalo, hãy mở trang bằng Chrome hoặc Safari. <button style="margin-left:6px;border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:8px;padding:4px 10px">Đóng</button>';
+      d.querySelector('b').textContent=name;var a=d.querySelector('a');a.href=u;a.download=name;
+      d.querySelector('button').onclick=function(){d.remove()};document.body.appendChild(d);
+      setTimeout(function(){d.remove();URL.revokeObjectURL(u)},60000);
+    }
+    function dl(){
+      try{var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000)}catch(x){}
+      manual();
+    }
+    try{
+      var f=new File([blob],name,{type:blob.type||MIME});
+      if(ios&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:name}).catch(function(e){if(e&&e.name!=='AbortError')dl()});return}
+    }catch(x){}
+    dl();
+  };
+  window.thWriteXlsx=function(wb,name){var b=XLSX.write(wb,{bookType:'xlsx',type:'array'});window.thSave(new Blob([b],{type:MIME}),name)};
+})();
+
 /* Đăng nhập ở trang két tiền xong thì về trang Tổng quan */
 (function(){
   function k(){try{return localStorage.getItem('th_t')}catch(x){return''}}
@@ -137,9 +175,9 @@ window.google={script:{get run(){
         var a=r.findIndex(function(x){return x[0]==='Mã'});if(a<0)return hoi('File không đúng mẫu tồn kho',null,function(){});
         r=r.slice(a+1).filter(function(x){return x[0]&&typeof x[6]==='number'});
         ghi({t:'ton',cn:+$('cn').value,lines:r.map(function(x){return[String(x[0]),x[6],x[2]]})});hoi('Đã nạp '+r.length+' dòng',null,function(){})})};
-      if(window.XLSX)return chay();var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=chay;s.onerror=loi;document.head.appendChild(s)};
+      window.thLoadX(chay,loi)};
     /* nạp lần lượt: công thức -> danh mục -> bảng giá -> kiểm tồn -> đơn vị -> nâng cấp (nhóm nút, chế biến, thống kê đặt hàng) */
-    (function nap(L){var f=L.shift();if(!f){window.xoaCheDoToi&&window.xoaCheDoToi();return ve()}var x=document.createElement('script');x.src=f;x.onload=function(){window.xoaCheDoToi&&window.xoaCheDoToi();nap(L)};x.onerror=function(){nap(L)};document.body.appendChild(x)})(['congthuc.js?v=2','danhmuc.js?v=1','banggia.js?v=1','kiemkho.js?v=2','donvi.js?v=1','nangcap.js?v=2']);
+    (function nap(L){var f=L.shift();if(!f){window.xoaCheDoToi&&window.xoaCheDoToi();return ve()}var x=document.createElement('script');x.src=f;x.onload=function(){window.xoaCheDoToi&&window.xoaCheDoToi();nap(L)};x.onerror=function(){nap(L)};document.body.appendChild(x)})(['congthuc.js?v=2','danhmuc.js?v=1','banggia.js?v=1','kiemkho.js?v=3','donvi.js?v=1','nangcap.js?v=3']);
     ve();
   });
 })();

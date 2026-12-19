@@ -25,7 +25,7 @@ function ps(n){return n==null?'':String(n).replace('.',',')}
 function bao(t){hoi(t,null,function(){})}
 function post(e,cb){e.id=Date.now()+'-'+Math.random().toString(36).slice(2,6);e.at=new Date().toISOString();e.day=e.day||dayv();
  google.script.run.withSuccessHandler(function(r){E=r;if(cb)cb(r)}).withFailureHandler(loi).KHO_ghi(code,e)}
-function loadX(cb){if(window.XLSX)return cb();var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=cb;s.onerror=function(){bao('Không tải được thư viện Excel, kiểm tra mạng')};document.head.appendChild(s)}
+function loadX(cb){window.thLoadX(cb,function(){bao('Không tải được thư viện Excel, kiểm tra mạng')})}
 function copyText(s,cb){function cu(){var a=document.createElement('textarea');a.value=s;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand('copy')}catch(x){}a.remove();cb(ok)}
  try{navigator.clipboard.writeText(s).then(function(){cb(true)},cu)}catch(x){cu()}}
 function dlgx(h){var d=document.createElement('dialog');d.className='nc-dlg';d.innerHTML=h;document.body.appendChild(d);d.addEventListener('close',function(){d.remove()});d.addEventListener('click',function(e){if(e.target===d)d.close()});d.showModal();return d}
@@ -121,7 +121,7 @@ function xlsNhap(rec){loadX(function(){var H=['Mã hàng hóa (*)','Tên hàng h
  A=[H,['item_id','item_name','unit_id','unit_name','quantity','price','discount','discount_amount','vat','amount_vat','note','sub_total']].concat(rec.out.map(function(r){var x=it(r[0]);return [r[0],x.n,x.u,V.name(x.u),r[1],'','','','','','','']})),
  mau=[H,['SP001','Sản phẩm 1','DVT001','Đơn vị tính 1',1,10000,10,1000,10,null,'Ghi chú',null]],wb=XLSX.utils.book_new(),w1=XLSX.utils.aoa_to_sheet(A);
  w1['!cols']=A[0].map(function(){return {wch:22}});XLSX.utils.book_append_sheet(wb,w1,'Dữ liệu dùng để import');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(mau),'Dữ liệu mẫu');
- XLSX.writeFile(wb,'NHAP_MUA_HANG_'+KHO[rec.cn].ma+'_'+ymd(rec.day)+'_CHE_BIEN.xlsx')})}
+ window.thWriteXlsx(wb,'NHAP_MUA_HANG_'+KHO[rec.cn].ma+'_'+ymd(rec.day)+'_CHE_BIEN.xlsx')})}
 function taoNhap(rec){var Z=snap(),ex=Z.pk.filter(function(d){return d.cb===rec.k})[0],
  e={t:'pk',k:ex?ex.k:uid('PK'),loai:'nhap',cn:rec.cn,day:rec.day,note:'Chế biến '+dmy(rec.day),cb:rec.k,cs:[],op:ex?'sua':'moi',chg:[],rows:rec.out.map(function(r){return [r[0],r[1],r[1],null,null,null]})};
  post(e,function(){xlsNhap(rec);tab='kt';ve();setTimeout(function(){var b=document.querySelector('[data-kk="sub"][data-k="nhap"]');if(b)b.click()},80)})}
@@ -141,7 +141,7 @@ function xuatSo(){var d=dlgx('<div class="hd"><b>Xuất sổ chế biến</b><bu
   loadX(function(){var wb=XLSX.utils.book_new(),w1=XLSX.utils.aoa_to_sheet(x.A),w2=XLSX.utils.aoa_to_sheet(x.B);
    w1['!cols']=x.A[0].map(function(h,j){return {wch:j===5?32:14}});w2['!cols']=x.B[0].map(function(h,j){return {wch:j===2?32:16}});
    XLSX.utils.book_append_sheet(wb,w1,'Sổ chế biến');XLSX.utils.book_append_sheet(wb,w2,'Tổng hợp');
-   XLSX.writeFile(wb,'SO_CHE_BIEN_'+(rg==='a'?'TAT_CA':dayv().slice(0,7).replace('-',''))+'.xlsx');d.close()})})}
+   window.thWriteXlsx(wb,'SO_CHE_BIEN_'+(rg==='a'?'TAT_CA':dayv().slice(0,7).replace('-',''))+'.xlsx');d.close()})})}
 /* ---------- 3. Thống kê xuất bán theo ngày + đặt hàng ngày mai ---------- */
 var TK={days:7,cover:1,buf:0,src:'auto',all:false};
 function pmode(P){var pm='auto';try{pm=localStorage.getItem('kk_pm')||'auto'}catch(x){}if(pm!=='auto')return pm;var v=Object.keys(P).map(function(c){return P[c]}),dg=v.filter(function(x){return x>0}).length;return dg<=v.length*0.1?'xb':'tk'}

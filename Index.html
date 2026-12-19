@@ -367,8 +367,10 @@ function tongMon(m){
 // ----- Excel đúng mẫu sổ -----
 function napExcel(cb){
   if(window.ExcelJS)return cb();
-  var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';
-  s.onload=cb;s.onerror=function(){toast('Không tải được thư viện Excel, kiểm tra mạng',1)};document.head.appendChild(s);
+  var no=function(){toast('Không tải được thư viện Excel, kiểm tra mạng',1)};
+  if(window.thLoadExcelJS)return window.thLoadExcelJS(cb,no);
+  var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+  s.onload=cb;s.onerror=function(){var t=document.createElement('script');t.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';t.onload=cb;t.onerror=no;document.head.appendChild(t)};document.head.appendChild(s);
 }
 function ghiSo_(v,dv){
   if(v===''||v==null)return '';
@@ -408,7 +410,9 @@ function trang(wb,ten,l,day,data,ch){
 }
 function taiXuong(wb,ten){
   wb.xlsx.writeBuffer().then(function(b){
-    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    var bl=new Blob([b],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    if(window.thSave)return window.thSave(bl,ten+'.xlsx');
+    var a=document.createElement('a');a.href=URL.createObjectURL(bl);
     a.download=ten+'.xlsx';document.body.appendChild(a);a.click();a.remove();
   }).catch(function(){toast('Xuất Excel lỗi, thử lại',1)});
 }
@@ -525,10 +529,11 @@ function xuat(){
     XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a1),'Kho');
     XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a2),'Nau');
     XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a3),'KetCa');
-    XLSX.writeFile(wb,name+'.xlsx');
+    if(window.thWriteXlsx)window.thWriteXlsx(wb,name+'.xlsx');else XLSX.writeFile(wb,name+'.xlsx');
   }
   if(window.XLSX)return xl();
-  var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+  if(window.thLoadX)return window.thLoadX(xl,csv);
+  var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
   sc.onload=xl;sc.onerror=csv;document.head.appendChild(sc);
 }
 

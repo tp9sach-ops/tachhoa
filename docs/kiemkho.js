@@ -90,9 +90,9 @@ function bao(t){hoi(t,null,function(){})}
 function luu(L,cb){L=[].concat(L);var j=0;(function tiep(){var e=L[j++];if(!e){if(cb)cb();return ve()}
  e.id=Date.now()+'-'+Math.random().toString(36).slice(2,6);e.at=new Date().toISOString();e.day=e.day||$('ngay').value;
  google.script.run.withSuccessHandler(function(r){E=r;tiep()}).withFailureHandler(function(x){ve();loi(x)}).KHO_ghi(code,e)})()}
-function loadX(cb){if(window.XLSX)return cb();var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=cb;s.onerror=function(){bao('Không tải được thư viện Excel, kiểm tra mạng')};document.head.appendChild(s)}
+function loadX(cb){window.thLoadX(cb,function(){bao('Không tải được thư viện Excel, kiểm tra mạng')})}
 function ymd(d){return d.replace(/-/g,'')}
-function save(wb,name){XLSX.writeFile(wb,name)}
+function save(wb,name){window.thWriteXlsx(wb,name)}
 function qs(d,s){return d.querySelector(s)}
 /* ---------- trang chính ---------- */
 function khoBar(){return '<div class="kb2">'+D.kho.map(function(k){return '<button data-kk="kho" data-k="'+k.cn+'" class="'+(k.cn===cn()?'on':'')+'">'+esc(k.ten)+'<small>Mã kho: '+k.ma+'</small></button>'}).join('')+'</div>'}
