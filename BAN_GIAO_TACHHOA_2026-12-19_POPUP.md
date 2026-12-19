@@ -28,3 +28,8 @@
 
 ## Quy tắc giữ nguyên
 Biến CSS cũ (--bg --c --ink --mu --ln --p --on --so --bad), id `cn`/`ngay`, lớp `.card .tw .bar .rw .st .cart .apphd`; sửa kiểu find-and-replace; tăng `?v=` khi đổi script.
+
+## Cập nhật (phiên 5, lần 2): xuất Excel khi chưa có dữ liệu
+- `docs/kiemkho.js` (#xg) và `docs/nangcap.js` (xuất sổ chế biến) trước đây thoát im lặng khi không có dòng nào nên bấm "Tải file Excel" không có gì xảy ra. Đã bỏ chặn: chưa có dữ liệu thì tải file mẫu trống (đủ tiêu đề, 2 sheet "Dữ liệu dùng để import" và "Dữ liệu mẫu").
+- Đã thử Chrome thật với nhật ký rỗng: tồn đầu kỳ, nhập mua hàng, sổ chế biến đều tải được; tiêu đề khớp file mẫu.
+- Phiên bản: api.js?v=10, kiemkho.js?v=4, nangcap.js?v=4. Chưa thử trên Zalo/Android/iPhone thật.

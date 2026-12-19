@@ -134,10 +134,10 @@ function buildSo(cs,rg){var Z=snap(),mon=dayv().slice(0,7),L=Z.cb.filter(functio
  Object.keys(tot).sort().forEach(function(k){var a=k.split('|'),x=it(a[1]);B.push([KHO[+a[0]].ten,a[1],x.n,a[2]==='inp'?'Đã dùng':'Thu được',tot[k],V.name(x.u),V.both(a[1],tot[k])])});
  return {A:A,B:B,n:L.length}}
 function xuatSo(){var d=dlgx('<div class="hd"><b>Xuất sổ chế biến</b><button data-x="1">✕</button></div><div class="nc-g2">'+ctrlSel('nx1','Cửa hàng',[['all','Cả 2 cửa hàng']].concat(KHO.map(function(k){return [k.cn,k.ten]})),cnv())+ctrlSel('nx2','Phạm vi',[['m','Tháng '+dayv().slice(5,7)+'/'+dayv().slice(0,4)],['a','Tất cả']],'m')+'</div><p class="nc-mu" id="nx3"></p><div class="nc-ft"><button class="pri" data-go="1">Tải file Excel</button></div>');
- function info(){var x=buildSo(d.querySelector('#nx1').value,d.querySelector('#nx2').value);d.querySelector('#nx3').textContent=x.n+' phiếu chế biến'}
+ function info(){var x=buildSo(d.querySelector('#nx1').value,d.querySelector('#nx2').value);d.querySelector('#nx3').textContent=x.n+' phiếu chế biến'+(x.n?'':' (chưa có dữ liệu: sẽ tải file mẫu trống)')}
  d.addEventListener('change',info);info();
  d.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.x)return d.close();if(!b.dataset.go)return;
-  var cs=d.querySelector('#nx1').value,rg=d.querySelector('#nx2').value,x=buildSo(cs,rg);if(!x.n)return;
+  var cs=d.querySelector('#nx1').value,rg=d.querySelector('#nx2').value,x=buildSo(cs,rg);
   loadX(function(){var wb=XLSX.utils.book_new(),w1=XLSX.utils.aoa_to_sheet(x.A),w2=XLSX.utils.aoa_to_sheet(x.B);
    w1['!cols']=x.A[0].map(function(h,j){return {wch:j===5?32:14}});w2['!cols']=x.B[0].map(function(h,j){return {wch:j===2?32:16}});
    XLSX.utils.book_append_sheet(wb,w1,'Sổ chế biến');XLSX.utils.book_append_sheet(wb,w2,'Tổng hợp');

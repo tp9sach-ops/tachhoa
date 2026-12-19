@@ -195,9 +195,9 @@ function xuatDlg(l){var d=dlg('<h3>Xuất Excel · '+LOAI[l]+'</h3><label>Chọn
   if(l==='tdk'){var G=gop(i,'9999-12-31');Object.keys(G.O).forEach(function(c){m[c]={q:G.O[c],g:null};ord.push(c)});build().live.filter(function(x){return x.loai==='tdk'&&x.cn===i}).sort(function(a,b){return a.cur.day.localeCompare(b.cur.day)}).forEach(function(x){x.cur.rows.forEach(function(r){if(m[r[0]]&&r[5]!=null)m[r[0]].g=r[5]})})}
   else build().live.filter(function(x){return x.loai==='nhap'&&x.cn===i&&(all||x.cur.day===day)}).forEach(function(x){x.cur.rows.forEach(function(r){var k=r[0]+'|'+(r[5]||0);if(!m[k]){m[k]={c:r[0],q:0,g:r[5]};ord.push(k)}m[k].q=r4(m[k].q+r[1])})});
   return {i:i,r:ord.map(function(k){var o=m[k];o.c=o.c||k;return o})}}
- function info(){var x=rows();qs(d,'#xi').textContent='Số mã hàng: '+x.r.length+(x.r.length?'':' (chưa có dữ liệu để xuất)')}
+ function info(){var x=rows();qs(d,'#xi').textContent='Số mã hàng: '+x.r.length+(x.r.length?'':' (chưa có dữ liệu: sẽ tải file mẫu trống để điền)')}
  d.addEventListener('change',info);info();
- qs(d,'#xg').addEventListener('click',function(){var x=rows();if(!x.r.length)return;loadX(function(){var wb=XLSX.utils.book_new(),ma=D.kho[x.i].ma,dy=ymd($('ngay').value),A,mau,name;
+ qs(d,'#xg').addEventListener('click',function(){var x=rows();loadX(function(){var wb=XLSX.utils.book_new(),ma=D.kho[x.i].ma,dy=ymd($('ngay').value),A,mau,name;
   if(l==='tdk'){A=[['Mã hàng hóa(*)','Tên hàng hoá','Mã đơn vị tính(*)','Số lượng','Giá']].concat(x.r.map(function(o){var it=item(o.c);return [o.c,it.n,it.u,o.q,o.g==null?'':o.g]}));mau=[A[0],['AAA','Hàng hoá A','THUNG',10,10000]];name='MAU_NHAP_TON_DAU_KY_'+ma+'_'+dy+'.xlsx'}
   else{var H=['Mã hàng hóa (*)','Tên hàng hoá','Mã đơn vị tính (*)','Tên đơn vị tính','Số lượng (*)','Đơn giá','Giảm giá (%)','Tiền giảm giá','Vat','Tiền vat','Ghi chú','Tổng'];
    A=[H,['item_id','item_name','unit_id','unit_name','quantity','price','discount','discount_amount','vat','amount_vat','note','sub_total']].concat(x.r.map(function(o){var it=item(o.c);return [o.c,it.n,it.u,un(it.u),o.q,o.g==null?'':o.g,'','','','','','']}));
