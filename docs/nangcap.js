@@ -161,7 +161,7 @@ function stat(Z,i){var to=dayv(),from=addDay(to,-(TK.days-1)),days=[],d0=from;wh
  Object.keys(MP).forEach(function(s){Object.keys(MP[s]).forEach(function(c){Object.keys(MP[s][c]).forEach(function(d){if(src[d]===s)(use[c]=use[c]||{})[d]=MP[s][c][d]})})});
  var rows=Object.keys(use).map(function(c){var tot=0;Object.keys(use[c]).forEach(function(d){tot+=use[c][d]});tot=r4(tot);
   var avg=act.length?tot/act.length:0,need=avg*TK.cover*(1+TK.buf/100),t=tonUoc(Z,i,c,to),ton=t?t.v:null,od=Math.max(0,need-(ton||0)),ch=V.pick(c,'chan'),le=V.pick(c,'le'),txt='',ob=0;
-  if(od>1e-6){if(ch.u!==le.u&&ch.f>1){var pk=Math.ceil(od/ch.f-1e-9);ob=pk*ch.f;txt=V.num(pk)+' '+V.name(ch.u)}else{var q2=Math.ceil(od-1e-9);ob=q2*le.f;txt=V.num(q2)+' '+V.name(le.u)}}
+  if(od>1e-6){if(ch.u!==le.u&&ch.f>le.f){var pk=Math.ceil(od/ch.f-1e-9);ob=pk*ch.f;txt=V.num(pk)+' '+V.name(ch.u)}else{var q2=Math.ceil(od-1e-9);ob=q2*le.f;txt=V.num(q2)+' '+V.name(le.u)}}
   return {c:c,n:it(c).n,g:it(c).g,use:use[c],tot:tot,avg:avg,need:need,ton:ton,od:od,ob:ob,txt:txt}}).sort(function(a,b){return a.g.localeCompare(b.g,'vi')||a.n.localeCompare(b.n,'vi')});
  return {days:days,act:act,src:src,rows:rows}}
 function zaloText(Z,shops){var t='ĐẶT HÀNG - TÁCH HOA\nNgày giao: '+dmy(addDay(dayv(),1))+'\n';
