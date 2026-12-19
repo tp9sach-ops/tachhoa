@@ -1,3 +1,30 @@
+/* Popup: điện thoại = tấm trượt lên từ dưới, nền chỉ làm mờ nhẹ (vẫn thấy giao diện phía sau); máy tính = ngăn trượt ngang từ bên phải.
+   Áp cho mọi popup: dialog.md (công thức), dialog.kd (kiểm kho), dialog.nc-dlg (nâng cấp), dialog#dl (hỏi nhanh). */
+(function(){
+var S='dialog.md,dialog.kd,dialog.nc-dlg,dialog#dl',s=document.createElement('style');
+function k(x){return S.split(',').map(function(a){return a+x}).join(',')}
+s.textContent=
+k('')+'{position:fixed!important;inset:auto 0 0 0!important;margin:0!important;width:100%!important;max-width:100%!important;max-height:80dvh!important;box-sizing:border-box!important;overflow:auto;overscroll-behavior:contain;border-radius:20px 20px 0 0!important;padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px))!important;box-shadow:0 -14px 40px rgba(8,40,60,.28)!important}'+
+k('::before')+'{content:"";display:block;width:42px;height:4px;border-radius:4px;background:var(--ln,#cfd8dc);margin:0 auto 10px}'+
+k('::backdrop')+'{background:rgba(8,40,60,.16)!important;backdrop-filter:blur(1.5px);-webkit-backdrop-filter:blur(1.5px)}'+
+k('[open]')+'{animation:thUp .28s cubic-bezier(.2,.8,.2,1)!important}'+
+'@keyframes thUp{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}'+
+'@keyframes thSide{from{transform:translateX(70px);opacity:0}to{transform:none;opacity:1}}'+
+'@media(min-width:700px){'+
+ 'dialog.md,dialog.kd,dialog.nc-dlg{inset:0 0 0 auto!important;width:min(520px,92vw)!important;max-width:min(520px,92vw)!important;height:100dvh!important;max-height:100dvh!important;border-radius:18px 0 0 18px!important;padding:18px 20px!important;box-shadow:-14px 0 40px rgba(8,40,60,.25)!important}'+
+ 'dialog.md::before,dialog.kd::before,dialog.nc-dlg::before{display:none}'+
+ 'dialog.md[open],dialog.kd[open],dialog.nc-dlg[open]{animation:thSide .28s cubic-bezier(.2,.8,.2,1)!important}'+
+ 'dialog#dl{inset:0!important;margin:auto!important;width:min(92vw,340px)!important;max-width:340px!important;height:fit-content!important;max-height:80dvh!important;border-radius:20px!important;padding:18px!important}'+
+ '.ncs .pn{left:auto!important;right:0!important;top:0!important;width:min(420px,92vw)!important;max-width:min(420px,92vw)!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;border-radius:18px 0 0 18px!important}.ncs:not(.go) .pn{transform:translateX(100%)!important}.ncs .pn .hd{border-radius:18px 0 0 0!important}'+
+ 'dialog#dl::before{display:none}dialog#dl[open]{animation:none!important}'+
+'}'+
+'.nc-dlg .lx button b,.nc-dlg .lx button small{display:block}.nc-dlg .lx button small{color:var(--mu);font-weight:400;margin-top:2px}'+
+'.ncs.on{background:none!important;border:0!important;color:var(--ink,#0b2533)!important;box-shadow:none!important}'+
+'.ncs .bk{background:rgba(8,40,60,.16)!important;backdrop-filter:blur(1.5px);-webkit-backdrop-filter:blur(1.5px)}.ncs .pn{color:var(--ink,#0b2533)}.ncs .pn .hd{color:#fff}.ncs .si{color:var(--ink,#0b2533)}'+
+'.dvt{flex-wrap:nowrap!important}.dvt span{flex:none}.dvt button{min-width:0!important;padding:6px 10px!important}.dvt button small{white-space:nowrap;font-size:10.5px!important}.dvt button.on small{opacity:1!important;color:rgba(255,255,255,.9)}'+
+'@media(prefers-reduced-motion:reduce){dialog[open]{animation:none!important}}';
+document.head.appendChild(s);
+})();
 /* Đơn vị chẵn / lẻ cho từng mã hàng (dùng chung cho Chế biến, Thống kê đặt hàng, trang Kho).
    Lẻ: ML, Gram, Cái, Ống, Trái, Miếng, Viên, Cục, Tấm, Hạt, Ly, Phần...
    Chẵn: Hộp, Bịch, Chai, Kg, Lít, Cây, Bình, Thùng, Lon, Khay, Gói...
