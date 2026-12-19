@@ -56,7 +56,7 @@ var GRP=[['tq','Tổng quan','tq',['tq']],['ban','Bán','ban',['ban']],['kho','K
 var ITEMS={kho:[['kho','Nhập hàng · Kiểm kê','Ghi nhanh hàng nhập, đếm tồn'],['kt','Kiểm tồn','Tồn đầu kỳ, nhập mua, kiểm cuối ngày, đối soát'],['ck','Chuyển kho','Chuyển hàng giữa 2 cửa hàng'],['cb','Chế biến','NVL thô thành thành phẩm, sổ chế biến']],
  dat:[['tkd','Xuất bán & đặt hàng mai','Thống kê theo ngày, dự kiến đặt, chép dán Zalo'],['dat','Gợi ý đặt theo mức cần','Mức cần tự đặt cho từng mã'],['so','Sổ nấu','Báo cáo nấu trong ngày']],
  kh:[['dl','Dữ liệu','Nạp file danh mục, công thức, giá bán'],['dvu','Đơn vị chẵn / lẻ','Xem và chỉnh đơn vị từng mã'],['@ketca','Két tiền','Mở trang kết ca tiền'],['@out','Đăng xuất','Thoát tài khoản trên máy này']]};
-function navHtml(){return '<div class="brand">Tách Hoa</div>'+GRP.map(function(G){var on=G[3].indexOf(tab)>=0,one=G[3].length===1;
+function navHtml(){return (window.brandHtml?window.brandHtml():'<div class="brand">Tách Hoa</div>')+GRP.map(function(G){var on=G[3].indexOf(tab)>=0,one=G[3].length===1;
  return '<button '+(one?'data-tab="'+G[3][0]+'"':'data-grp="'+G[0]+'"')+' class="'+(on?'on':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+IC[G[2]]+'</svg><span>'+G[1]+(one?'':' ▴')+'</span></button>'}).join('')}
 function sheetEl(){var s=g('ncs');if(!s){s=document.createElement('div');s.id='ncs';s.className='ncs';s.innerHTML='<div class="bk"></div><div class="pn"></div>';document.body.appendChild(s)}return s}
 function openSheet(k){var G=GRP.filter(function(x){return x[0]===k})[0];if(!G)return;var s=sheetEl();

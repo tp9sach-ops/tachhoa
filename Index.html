@@ -4,7 +4,7 @@
 <base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#4f8cb8">
+<meta name="theme-color" content="#0f4263">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -20,7 +20,7 @@ small{color:var(--mute);font-size:12.5px}
 #bar{position:fixed;inset:0 0 auto;height:3px;z-index:900;overflow:hidden;opacity:0}#bar.on{opacity:1}
 #bar:after{content:"";position:absolute;inset:0;width:35%;background:var(--pri);animation:sl 1s infinite}
 @keyframes sl{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
-#login{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--brand)}
+#login{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 20% 15%,#1b6290 0%,#0f4263 50%,#08283c 100%)}
 .lbox{width:100%;max-width:380px;background:#fff;border-radius:18px;padding:28px 24px;text-align:center;box-shadow:0 20px 50px rgba(10,50,80,.25)}
 .lbox svg.logo{width:170px;height:148px}.lbox p{color:var(--mute);margin:6px 0 18px}
 .lbox input{width:100%;height:50px;border:1px solid var(--grid);border-radius:10px;padding:0 14px;margin-bottom:10px;background:#fff}
@@ -29,13 +29,13 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--pri);outline-off
 .btn{width:100%;min-height:48px;border:1px solid var(--pri);border-radius:10px;background:var(--pri);color:#fff;font-weight:600;white-space:nowrap}
 .btn.soft{background:#fff;color:var(--pri)}.btn.bad{background:#fff;color:var(--bad);border-color:#e9b4af}
 .btn.sm{min-height:42px;width:auto;padding:0 14px;font-size:14px;flex:none}.btn:disabled{opacity:.5}
-.top{position:sticky;top:0;z-index:30;height:62px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#fff;border-bottom:1px solid var(--line)}
-.brand svg{width:46px;height:40px;display:block}.top .sp{flex:1}
-.top input[type=date]{height:40px;width:142px;border:1px solid var(--grid);border-radius:9px;padding:0 8px;background:#fff;font-size:14px}
-.who{font-size:13px;font-weight:600;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ib{height:40px;padding:0 10px;border:1px solid var(--grid);background:#fff;border-radius:9px;font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
+.top{position:sticky;top:0;z-index:30;min-height:62px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 10px;background:linear-gradient(135deg,#08283c,#0f4263 58%,#1b6290);color:#fff;box-shadow:0 14px 30px -20px rgba(8,40,60,.8)}.top:after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,#d9b25f,transparent)}
+.brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}.hd-logo{flex:none;width:42px;height:42px;border-radius:13px;background:var(--brand);display:grid;place-items:center;box-shadow:0 6px 16px -6px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.4)}.hd-logo svg{width:34px;height:34px;display:block}.hd-name{display:flex;flex-direction:column;line-height:1.15}.hd-name b{font-size:18px;font-weight:800}.hd-name small{font-size:11.5px;color:#bcd8e9}.top .sp{display:none}
+#top{order:5;flex:1 0 100%}.top input[type=date]{height:42px;width:100%;border:0;border-radius:12px;padding:0 12px;background:#fff;color:var(--ink);font-size:15px;font-weight:600;box-shadow:0 4px 12px -6px rgba(0,0,0,.5)}
+.who{color:#e9d8a6;font-size:13px;font-weight:600;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ib{height:40px;padding:0 12px;border:1px solid rgba(255,255,255,.32);background:rgba(255,255,255,.14);border-radius:999px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap}
 @media(max-width:559px){.who{display:none}}
-nav{position:fixed;inset:auto 0 0;z-index:40;display:flex;background:#fff;border-top:1px solid var(--line);padding:4px 2px calc(4px + var(--safe))}
+nav{position:fixed;inset:auto 0 0;z-index:40;display:flex;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -10px 30px -14px rgba(8,40,60,.4);padding:4px 2px calc(4px + var(--safe))}
 nav button{flex:1;min-width:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:600;color:var(--mute);padding:3px 0;position:relative;white-space:nowrap}
 nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav .ic{width:46px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center}
@@ -85,7 +85,7 @@ tr.low td.n,.so tr.low td.n{background:var(--badsoft)}
 .empty{text-align:center;color:var(--mute);padding:28px}
 :focus-visible{outline:2px solid var(--pri);outline-offset:2px}
 @media(min-width:760px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two>.card{margin-top:0!important}}
-@media(min-width:1000px){body{padding-left:220px}.top{margin-left:-220px;padding:0 20px}
+@media(min-width:1000px){body{padding-left:220px}.top{margin-left:-220px;padding:0 20px;flex-wrap:nowrap}#top{order:0;flex:none}.top input[type=date]{width:150px}
 nav{inset:62px auto 0 0;width:220px;flex-direction:column;justify-content:flex-start;gap:4px;padding:14px 10px;border:0;border-right:1px solid var(--line)}
 nav button{flex:none;flex-direction:row;gap:10px;height:44px;padding:0 10px;border-radius:9px;font-size:14px}
 nav button.on{background:var(--soft)}nav .ic{width:28px;background:none!important}.bdg{top:13px;left:auto;right:12px}main{padding:18px 18px 40px}#toast{bottom:30px}}
@@ -122,6 +122,7 @@ nav button.on{background:var(--soft)}nav .ic{width:28px;background:none!importan
 <script>
 // ======================= TIỆN ÍCH =======================
 var $=function(i){return document.getElementById(i)};
+var LOGOMARK='<svg viewBox="226 46 400 400" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"><path d="M408 235C370 225 318 172 324 128C330 85 362 65 395 65C432 66 458 85 468 115"/><path d="M436 140C458 112 500 108 530 135C565 168 562 215 532 240C500 262 455 240 410 240"/><path d="M306 122C270 135 254 170 260 200C265 232 290 250 315 256"/><path d="M418 238C450 218 500 228 512 258C524 295 485 332 420 324"/><path d="M548 165C580 240 570 335 505 385C455 422 385 425 355 405C332 388 330 355 332 285"/><path d="M566 262C598 250 620 270 615 295C610 322 583 332 555 325"/><path d="M412 280L250 282C230 284 232 310 255 312L290 312"/><path d="M405 234L378 172M405 234L405 160M405 234L432 172M405 234L448 200"/></g><g fill="#fff"><circle cx="376" cy="168" r="13"/><circle cx="405" cy="155" r="13"/><circle cx="434" cy="168" r="13"/><circle cx="450" cy="198" r="13"/><circle cx="427" cy="381" r="20"/><circle cx="470" cy="355" r="18"/><circle cx="457" cy="382" r="10"/></g></svg>';
 var LOGO='<svg class="logo" viewBox="100 30 620 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tách Hoa"><rect x="100" y="30" width="620" height="540" rx="90" fill="#74a6c9"/><g fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M408 235C370 225 318 172 324 128C330 85 362 65 395 65C432 66 458 85 468 115"/><path d="M436 140C458 112 500 108 530 135C565 168 562 215 532 240C500 262 455 240 410 240"/><path d="M306 122C270 135 254 170 260 200C265 232 290 250 315 256"/><path d="M418 238C450 218 500 228 512 258C524 295 485 332 420 324"/><path d="M548 165C580 240 570 335 505 385C455 422 385 425 355 405C332 388 330 355 332 285"/><path d="M566 262C598 250 620 270 615 295C610 322 583 332 555 325"/><path d="M412 280L250 282C230 284 232 310 255 312L290 312"/><path d="M405 234L378 172M405 234L405 160M405 234L432 172M405 234L448 200"/></g><g fill="#fff"><circle cx="376" cy="168" r="9"/><circle cx="405" cy="155" r="9"/><circle cx="434" cy="168" r="9"/><circle cx="450" cy="198" r="9"/><circle cx="427" cy="381" r="14"/><circle cx="470" cy="355" r="13"/><circle cx="457" cy="382" r="7"/></g><g fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M140 470C140 448 165 447 200 448L265 448M205 450C208 490 204 525 214 548"/><path d="M286 492C272 478 236 488 236 513C236 545 278 542 286 515M286 488L286 525Q288 540 300 532M258 462L283 438"/><path d="M362 492C345 478 318 488 318 512C318 540 345 545 364 530M386 448L386 538M386 500C400 478 432 478 432 505L432 538"/><path d="M490 455L490 538M548 455L548 538M490 496L548 496"/><circle cx="590" cy="510" r="29"/><path d="M668 490C655 478 632 488 632 512C632 542 664 542 668 515M668 484L668 525Q670 540 680 532"/></g><g fill="#fff"><circle cx="590" cy="500" r="6"/><circle cx="580" cy="508" r="6"/><circle cx="600" cy="508" r="6"/><circle cx="584" cy="519" r="6"/><circle cx="596" cy="519" r="6"/></g></svg>';
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function num(v){v=Number(String(v==null?'':v).replace(',','.'));return isNaN(v)?0:v}
@@ -565,7 +566,7 @@ function nv(b,x){
 function xoa(l){if(confirm('Xóa số liệu ngày '+ngay+'? Không hoàn tác được.'))call('xoaNgay',[T,ngay,l],function(r){nhan(r,ngay,true);toast('Đã xóa')})}
 
 // ======================= KHỞI ĐỘNG =======================
-$('lg-logo').innerHTML=LOGO;$('tb-logo').innerHTML=LOGO;
+$('lg-logo').innerHTML=LOGO;$('tb-logo').innerHTML='<span class="hd-logo">'+LOGOMARK+'</span><span class="hd-name"><b>Tách Hoa</b><small>Kết ca · Tồn kho</small></span>';
 if(T){
   var c0=localStorage.getItem('th_c_'+ngay);
   if(c0){try{vao(JSON.parse(c0))}catch(e){}}

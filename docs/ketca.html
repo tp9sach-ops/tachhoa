@@ -4,9 +4,9 @@
 <script>
 /* Lấy giao diện két tiền ở file gốc của repo, gắn thêm kết nối lưu dữ liệu, nhớ đăng nhập, báo mở trong Zalo, khóa nền sáng và nút Kho */
 fetch('https://raw.githubusercontent.com/tp9sach-ops/tachhoa/main/Index.html').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(h){
-  h=h.replace('<body>','<body><script src="api.js?v=5"><\/script>')
+  h=h.replace('<body>','<body><script src="api.js?v=6"><\/script>')
      .replace('<button class="ib" onclick="doiPin()">','<button class="ib" onclick="location.href=\'index.html\'">Kho</button><button class="ib" onclick="doiPin()">')
-     .replace('</head>','<meta name="color-scheme" content="light"><style>:root{color-scheme:only light}@media(max-width:430px){.top .brand{display:none}.ib{padding:0 8px}}</style></head>');
+     .replace('</head>','<meta name="color-scheme" content="light"><style>:root{color-scheme:only light}@media(max-width:430px){.ib{padding:0 10px}}</style></head>');
   document.open();document.write(h);document.close();
 }).catch(function(){document.getElementById('m').textContent='Không tải được trang, kiểm tra mạng rồi tải lại.'});
 </script></body></html>
