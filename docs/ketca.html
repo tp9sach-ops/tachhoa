@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>Tách Hoa - Két tiền</title><style>:root{color-scheme:only light}html,body{background:#f3f6f8;color:#14242f}</style></head>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><title>Tách Hoa - Két tiền</title><style>:root{color-scheme:only light}html,body{background:#f3f6f8;color:#14242f}</style></head>
 <body><p id="m">Đang tải…</p>
 <script>
 /* Lấy giao diện két tiền ở file gốc của repo, gắn thêm kết nối lưu dữ liệu, nhớ đăng nhập, báo mở trong Zalo, khóa nền sáng và nút Kho */
-fetch('https://raw.githubusercontent.com/tp9sach-ops/tachhoa/main/Index.html').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(h){
-  h=h.replace('<body>','<body><script src="api.js?v=17"><\/script>')
+fetch('https://raw.githubusercontent.com/tp9sach-ops/tachhoa/main/Index.html?t='+Math.floor(Date.now()/30000),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(h){
+  h=h.replace('<body>','<body><script src="api.js?_='+Date.now()+'"><\/script>')
      .replace('<button class="ib" onclick="doiPin()">','<button class="ib" onclick="location.href=\'index.html\'">Kho</button><button class="ib" onclick="doiPin()">')
      .replace('</head>','<meta name="color-scheme" content="light"><style>:root{color-scheme:only light}@media(max-width:430px){.ib{padding:0 10px}}</style></head>');
   document.open();document.write(h);document.close();
