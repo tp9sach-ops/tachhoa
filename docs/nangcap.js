@@ -48,19 +48,23 @@ function flow(Z,i,c,a,b){var v=0;
  Z.pk.forEach(function(d){if(d.cn!==i||d.loai!=='nhap'||d.cb||d.day<=a||d.day>b)return;d.rows.forEach(function(r){if(r[0]===c)v+=r[1]})});
  Z.cb.forEach(function(e){if(e.cn!==i||e.day<=a||e.day>b)return;(e.out||[]).forEach(function(r){if(r[0]===c)v+=r[1]});(e.inp||[]).forEach(function(r){if(r[0]===c)v-=r[1]})});return v}
 /* ---------- 1. nhóm nút dưới + bảng trượt từ dưới lên ---------- */
-TAB.cb='Chế biến';TAB.tkd='Xuất bán & đặt mai';TAB.dvu='Đơn vị chẵn/lẻ';
+TAB.nv='Nhân viên';IC.nv='<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.7-4 3.2-6 6.5-6s5.8 2 6.5 6M17 11a3 3 0 1 0 0-6M18.5 14.2c2 .6 3.3 2.4 3.8 5.8"/>';TAB.cb='Chế biến';TAB.tkd='Xuất bán & đặt mai';TAB.dvu='Đơn vị chẵn/lẻ';
 IC.cb='<path d="M6 3h12l-1 6a5 5 0 0 1-10 0z"/><path d="M12 14v7M8 21h8"/>';
 IC.tkd='<path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/>';
 IC.dvu='<path d="M3 17l4-10 4 10M4.5 14h5M14 7h7M14 12h7M14 17h7"/>';
-var GRP=[['tq','Tổng quan','tq',['tq']],['ban','Bán','ban',['ban']],['kho','Kho','kho',['kho','kt','ck','cb']],['dat','Đặt hàng','dat',['tkd','dat','so']],['kh','Khác','dl',['dl','dvu']]];
+var GRP=[['tq','Tổng quan','tq',['tq']],['ban','Bán','ban',['ban']],['kho','Kho','kho',['kho','kt','ck','cb']],['dat','Đặt hàng','dat',['tkd','dat','so']],['kh','Khác','dl',['dl','dvu','nv']]];
 var ITEMS={kho:[['kho','Nhập hàng · Kiểm kê','Ghi nhanh hàng nhập, đếm tồn'],['kt','Kiểm tồn','Tồn đầu kỳ, nhập mua, kiểm cuối ngày, đối soát'],['ck','Chuyển kho','Chuyển hàng giữa 2 cửa hàng'],['cb','Chế biến','NVL thô thành thành phẩm, sổ chế biến']],
  dat:[['tkd','Xuất bán & đặt hàng mai','Thống kê theo ngày, dự kiến đặt, chép dán Zalo'],['dat','Gợi ý đặt theo mức cần','Mức cần tự đặt cho từng mã'],['so','Sổ nấu','Báo cáo nấu trong ngày']],
- kh:[['dl','Dữ liệu','Nạp file danh mục, công thức, giá bán'],['dvu','Đơn vị chẵn / lẻ','Xem và chỉnh đơn vị từng mã'],['@ketca','Két tiền','Mở trang kết ca tiền'],['@out','Đăng xuất','Thoát tài khoản trên máy này']]};
-function navHtml(){return (window.brandHtml?window.brandHtml():'<div class="brand">Tách Hoa</div>')+GRP.map(function(G){var on=G[3].indexOf(tab)>=0,one=G[3].length===1;
+ kh:[['dl','Dữ liệu','Nạp file danh mục, công thức, giá bán'],['dvu','Đơn vị chẵn / lẻ','Xem và chỉnh đơn vị từng mã'],['nv','Nhân viên','Tài khoản, mật khẩu, phân quyền, nhóm hàng kiểm'],['@ketca','Két tiền','Mở trang kết ca tiền'],['@out','Đăng xuất','Thoát tài khoản trên máy này']]};
+var QMAP={tq:'tq',ban:'ban',kho:'kho',ck:'ck',cb:'cb',tkd:'dat',dat:'dat',so:'so',dl:'dl',dvu:'dl'};
+function okT(t){var m=window.TH_ME;if(t==='nv')return !!m&&m.role==='admin';if(!m||m.role!=='nhanvien')return true;var q=m.quyen||[];
+ if(t==='kt'||t==='out')return true;if(t==='ketca')return ['ca','sg','tk','tq'].some(function(k){return q.indexOf(k)>=0});var k=QMAP[t];return !k||q.indexOf(k)>=0}
+function grpOk(G){return G[3].some(okT)||(ITEMS[G[0]]||[]).some(function(x){return okT(x[0].replace('@',''))})}
+function navHtml(){return (window.brandHtml?window.brandHtml():'<div class="brand">Tách Hoa</div>')+GRP.filter(grpOk).map(function(G){var on=G[3].indexOf(tab)>=0,one=G[3].length===1;
  return '<button '+(one?'data-tab="'+G[3][0]+'"':'data-grp="'+G[0]+'"')+' class="'+(on?'on':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+IC[G[2]]+'</svg><span>'+G[1]+(one?'':' ▴')+'</span></button>'}).join('')}
 function sheetEl(){var s=g('ncs');if(!s){s=document.createElement('div');s.id='ncs';s.className='ncs';s.innerHTML='<div class="bk"></div><div class="pn"></div>';document.body.appendChild(s)}return s}
 function openSheet(k){var G=GRP.filter(function(x){return x[0]===k})[0];if(!G)return;var s=sheetEl();
- s.querySelector('.pn').innerHTML='<div class="hd"><b>'+G[1]+'</b><button data-nc="shut" aria-label="Đóng">✕</button></div>'+ITEMS[k].map(function(x){var sp=x[0].charAt(0)==='@';
+ s.querySelector('.pn').innerHTML='<div class="hd"><b>'+G[1]+'</b><button data-nc="shut" aria-label="Đóng">✕</button></div>'+ITEMS[k].filter(function(x){return okT(x[0].replace('@',''))}).map(function(x){var sp=x[0].charAt(0)==='@';
   return '<button class="si'+(x[0]===tab?' on':'')+'" '+(sp?'data-nc="'+x[0].slice(1)+'"':'data-tab="'+x[0]+'" data-nc="shut"')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+(IC[x[0]]||IC.dl)+'</svg><span><b>'+x[1]+'</b><small>'+x[2]+'</small></span></button>'}).join('');
  s.classList.add('on');requestAnimationFrame(function(){requestAnimationFrame(function(){s.classList.add('go')})})}
 function shut(){var s=g('ncs');if(!s)return;s.classList.remove('go');setTimeout(function(){s.classList.remove('on')},250)}
@@ -252,9 +256,9 @@ var s0=document.createElement('style');s0.textContent=
 '@media(min-width:900px){.nc-bar{left:220px;bottom:0}}@media(max-width:480px){.nc-tt{grid-template-columns:1fr}}';
 document.head.appendChild(s0);
 var o=window.ve;
-window.ve=function(){o();
+window.ve=function(){if(!okT(tab)){var f=['tq','ban','kho','kt','so','dat','ck','cb','tkd','dvu','dl'].filter(okT)[0];if(f)tab=f}o();
  try{V.loadOv(E);var n=g('nav');if(n)n.innerHTML=navHtml();
-  if(tab==='cb')vCb();else if(tab==='tkd')vTkd();else if(tab==='dvu')g('m').innerHTML='<div class="nc">'+vDvu()+'</div>';
+  if(tab==='cb')vCb();else if(tab==='tkd')vTkd();else if(tab==='nv'&&window.NVUI)window.NVUI.view();else if(tab==='dvu')g('m').innerHTML='<div class="nc">'+vDvu()+'</div>';
   if(tab==='dvu')document.querySelectorAll('select[data-ncdv]').forEach(function(s){var c=s.dataset.c,w=s.dataset.ncdv,L=V.info(c)[w];if(L[0])s.value=L[0].u});
   if((tab==='kho'||tab==='ck')&&!document.querySelector('#m .dvt'))g('m').insertAdjacentHTML('afterbegin',V.toggle())}
  catch(x){console.error(x)}};
