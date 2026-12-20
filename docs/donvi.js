@@ -62,7 +62,7 @@ function pick(c,m){var s=info(c),l=s[m];if(l.length)return l[0];var o=s[m==='le'
 function f(c,u){var x=null;units(c).forEach(function(y){if(y.u===u)x=y});return x?x.f:1}
 function toBase(c,u,q){var n=norm(u),x=null;units(c).forEach(function(y){if(norm(y.u)===n)x=y});return q*(x?x.f:1)}
 function show(c,qb,m){var p=pick(c,m||mode());return num(qb/p.f)+' '+name(p.u)}
-function both(c,qb){var l=pick(c,'le'),h=pick(c,'chan');if(l.u===h.u)return num(qb/l.f)+' '+name(l.u);return num(qb/h.f)+' '+name(h.u)+' ≈ '+num(qb/l.f)+' '+name(l.u)}
+function both(c,qb){var s=info(c),L=s.chan.concat(s.le),seen={},o=[];L.forEach(function(x){if(seen[x.u])return;seen[x.u]=1;o.push(num(qb/x.f)+' '+name(x.u))});if(!o.length){var l=pick(c,'le');return num(qb/l.f)+' '+name(l.u)}return o.join(' ≈ ')}
 function mode(){return M||'le'}
 function set(m){M=m==='chan'?'chan':'le';try{localStorage.setItem('kk_cl',M)}catch(x){}}
 function toggle(){return '<div class="dvt" role="group" aria-label="Kiểu đơn vị"><span>Đơn vị tính:</span><button data-dvm="le" class="'+(mode()==='le'?'on':'')+'">Lẻ<small>ml · gr · cái · viên</small></button><button data-dvm="chan" class="'+(mode()==='chan'?'on':'')+'">Chẵn<small>hộp · chai · kg · thùng</small></button></div>'}

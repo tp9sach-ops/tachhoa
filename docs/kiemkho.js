@@ -16,11 +16,16 @@ var CAT={},CUS={},DV=D.donvi;
 D.items.concat(D.extra).forEach(function(r){CAT[r[0]]={c:r[0],n:r[1],u:r[2],g:r[5],k:r[4],subs:[]}});
 /* Quy đổi tự động: nối cả chuỗi (vd GR→CHAI→ML) và ngầm hiểu Kg=1000 Gram, Lít=1000 ML */
 (function(){var E={};D.qd.forEach(function(r){(E[r[0]]=E[r[0]]||[]).push(r)});
- Object.keys(CAT).forEach(function(c){var it=CAT[c],F={},ed=[];F[it.u]=1;
+ function walk(F,ed){for(var k=0,ch=true;ch&&k<8;k++){ch=false;ed.forEach(function(r){var a=r[1],b=r[2],q=r[3];if(!q)return;
+  if(F[b]!=null&&F[a]==null){F[a]=F[b]*q;ch=true}else if(F[a]!=null&&F[b]==null){F[b]=F[a]/q;ch=true}})}}
+ Object.keys(CAT).forEach(function(c){var it=CAT[c],F={},FR={},ed=[];F[it.u]=1;FR[it.u]=1;
   if(it.u==='GR'||it.u==='KG')ed.push([c,'KG','GR',1000]);if(it.u==='ML'||it.u==='LIT')ed.push([c,'LIT','ML',1000]);ed=ed.concat(E[c]||[]);
-  for(var k=0,ch=true;ch&&k<8;k++){ch=false;ed.forEach(function(r){var a=r[1],b=r[2],q=r[3];if(!q)return;
-   if(F[b]!=null&&F[a]==null){F[a]=F[b]*q;ch=true}else if(F[a]!=null&&F[b]==null){F[b]=F[a]/q;ch=true}})}
-  Object.keys(F).forEach(function(u){if(u!==it.u&&F[u]>0)it.subs.push({u:u,f:F[u]})})})})();
+  walk(F,ed);walk(FR,E[c]||[]);
+  Object.keys(F).forEach(function(u){if(u!==it.u&&F[u]>0)it.subs.push({u:u,f:F[u]})});
+  /* rsubs: chỉ các đơn vị nối được bằng quy tắc THẬT trong bảng iPOS (không tính Kg=1000 Gram, Lít=1000 ML ngầm hiểu), dùng khi xuất file */
+  /* quy tắc vô lý trong file iPOS (vd 1 Hộp = 1000 ML và 1 Hộp = 1000 Lít) làm Lít/ML hoặc Kg/Gram lệch 1000 lần: bỏ đơn vị lệch khỏi danh sách xuất file */
+  [['LIT','ML',1000],['KG','GR',1000]].forEach(function(p){var a=FR[p[0]],b=FR[p[1]];if(a!=null&&b!=null&&Math.abs(a/b-p[2])>1e-6*p[2])[p[0],p[1]].forEach(function(u){if(u!==it.u)delete FR[u]})});
+  it.rsubs=[];Object.keys(FR).forEach(function(u){if(u!==it.u&&FR[u]>0)it.rsubs.push({u:u,f:FR[u]})})})})();
 Object.keys(CAT).forEach(function(c){CAT[c].subs.sort(function(a,b){return (a.f<1)===(b.f<1)?(a.f<1?b.f-a.f:a.f-b.f):(a.f<1?-1:1)})});
 /* bảng giá nhập (bangianhap.js): đổi giá của đơn vị trong bảng về giá trên đơn vị chuẩn; mã nhiều dòng lấy dòng tạo sau cùng */
 var BG={};(window.KK_GIANHAP||[]).forEach(function(r){var it=CAT[r[0]];if(!it)return;var p=null,s=null;
@@ -33,6 +38,18 @@ function fac(c,u){var it=item(c);if(u===it.u)return 1;var s=it.subs.filter(funct
 function cn(){return +$('cn').value}
 function kho(i){return D.kho[i==null?cn():i]}
 function r4(n){return Math.round(n*1e4)/1e4}
+/* Liệt kê một số lượng (tính theo đơn vị chuẩn) ra MỌI đơn vị đã có quy tắc, vd 1 Bịch ≈ 0,1 Cây ≈ 300 Ống. skip = đơn vị đang hiển thị ở dòng chính */
+function allEq(c,qb,skip){var it=item(c),L=[{u:it.u,f:1}].concat(it.subs||[]).filter(function(x){return x.u!==skip&&x.f>0});
+ L.sort(function(a,b){return b.f-a.f});return L.map(function(x){return fn(qb/x.f)+' '+un(x.u)}).join(' ≈ ')}
+/* Đơn vị chẵn nhất khi xuất file: đơn vị LỚN NHẤT (theo quy tắc thật) cho ra số nguyên >= 1. ex = số lượng chính xác (đơn vị chuẩn) nếu biết. Không có thì giữ đơn vị chuẩn. */
+function chanNhat(c,qb,ex){var it=item(c),MC={GR:1,KG:1,ML:2,LIT:2},L=[{u:it.u,f:1}].concat((it.rsubs||[]).filter(function(x){return !(MC[it.u]&&MC[x.u]&&MC[x.u]!==MC[it.u])})).sort(function(a,b){return b.f-a.f}),s=ex!=null?ex:qb,tl=ex!=null?1e-7:5e-5;
+ if(!(s>0))return {u:it.u,f:1,q:qb};
+ for(var i=0;i<L.length;i++){var v=s/L[i].f,n=Math.round(v);if(n>=1&&Math.abs(v-n)<=Math.max(1e-6*n,tl/L[i].f))return {u:L[i].u,f:L[i].f,q:n}}
+ return {u:it.u,f:1,q:qb}}
+/* số lượng chính xác (đơn vị chuẩn) của một dòng phiếu [mã, tổng, a, b, ub, giá] nếu người dùng nhập đúng một đơn vị */
+function exOf(r){if(r[2]==null&&r[3]!=null&&r[4])return r[3]*fac(r[0],r[4]);if(r[2]!=null&&r[3]==null)return r[2];return null}
+/* một dòng xuất Excel: đổi sang đơn vị chẵn nhất, đơn giá nhân theo hệ số để Thành tiền không đổi */
+function xrow(r,g,ex){var b=chanNhat(r[0],r[1],ex===undefined?exOf(r):ex);return {u:b.u,q:b.q,g:g==null?0:Math.round(g*b.f*1e4)/1e4}}
 function fn(n,d){if(n==null||isNaN(n))return '–';d=d==null?4:d;var p=Math.pow(10,d);return (Math.round(n*p)/p).toLocaleString('vi-VN',{maximumFractionDigits:d})}
 function nz(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase()}
 function dmy(s){return s?s.split('-').reverse().join('/'):''}
@@ -129,7 +146,7 @@ function vList(l){var i=cn(),L=dsOf(l,i),h='<div class="cd"><div class="kr2"><di
   return '<div class="cd" data-doc="'+d.k+'"><div class="kr2"><div><b>'+dmy(e.day)+' · '+e.rows.length+' mã</b>'+(e.note?'<small>Ghi chú: '+esc(e.note)+'</small>':'')+'<small>Lưu bởi '+esc(first.by||'?')+' lúc '+gio(first)+(d.hist.length>1?' · sửa gần nhất bởi '+esc(e.by||'?')+' lúc '+gio(e):'')+'</small></div>'+(w.length?'<span class="pill wn">⚠ '+w.length+'</span>':'<span class="pill ok">✓</span>')+'</div>'+
   (e.gv?'<small>Phiếu giao kiểm · người kiểm: '+esc(e.u||e.by||'?')+' (quản lý ở mục Giao kiểm)</small>':'')+'<div class="ka"><button data-kk="xem" data-k="'+d.k+'">Xem</button><button data-kk="xphieu" data-k="'+d.k+'">Xuất Excel</button>'+(e.gv?'':'<button data-kk="sua" data-k="'+d.k+'">Sửa</button>')+'<button data-kk="nkp" data-k="'+d.k+'">Nhật ký</button>'+(e.gv?'':'<button class="del" data-kk="xoa" data-k="'+d.k+'">Xóa</button>')+'</div><div class="kx" hidden></div></div>'}).join('')}
 function xemDoc(d,box){box.hidden=!box.hidden;if(box.hidden)return;
- box.innerHTML='<div class="kts"><table><tr><th>Hàng</th><th>Số lượng</th><th>Chi tiết nhập</th>'+(d.loai!=='kk'?'<th>Đơn giá</th><th>Thành tiền</th>':'')+'</tr>'+d.cur.rows.map(function(r){var it=item(r[0]);return '<tr><td><b>'+esc(it.n)+'</b><small>'+esc(it.g)+'</small></td><td>'+(r[2]==null&&r[3]?fn(r[3])+' '+un(r[4])+'<small>≈ '+fn(r[1])+' '+un(it.u)+'</small>':fn(r[1])+' '+un(it.u))+'</td><td>'+(r[3]&&r[2]!=null?fn(r[2]||0)+' '+un(it.u)+' + '+fn(r[3])+' '+un(r[4]):'')+'</td>'+(d.loai!=='kk'?(function(){var g=gOf(r);return '<td>'+(g!=null?fn(g,2)+' đ/'+un(it.u)+(r[5]==null?'<small>theo bảng giá</small>':''):'')+'</td><td>'+(g!=null?fn(r[1]*g,0)+' đ':'')+'</td>'})():'')+'</tr>'}).join('')+(d.loai!=='kk'?(function(){var t=0;d.cur.rows.forEach(function(r){var g=gOf(r);if(g!=null)t+=r[1]*g});return '<tr><td colspan="4"><b>Tổng tiền</b></td><td><b>'+fn(t,0)+' đ</b></td></tr>'})():'')+'</table></div>'}
+ box.innerHTML='<div class="kts"><table><tr><th>Hàng</th><th>Số lượng</th><th>Chi tiết nhập</th>'+(d.loai!=='kk'?'<th>Đơn giá</th><th>Thành tiền</th>':'')+'</tr>'+d.cur.rows.map(function(r){var it=item(r[0]);return '<tr><td><b>'+esc(it.n)+'</b><small>'+esc(it.g)+'</small></td><td>'+(r[2]==null&&r[3]?fn(r[3])+' '+un(r[4])+'<small>≈ '+allEq(r[0],r[1],r[4])+'</small>':fn(r[1])+' '+un(it.u)+(allEq(r[0],r[1],it.u)?'<small>≈ '+allEq(r[0],r[1],it.u)+'</small>':''))+'</td><td>'+(r[3]&&r[2]!=null?fn(r[2]||0)+' '+un(it.u)+' + '+fn(r[3])+' '+un(r[4]):'')+'</td>'+(d.loai!=='kk'?(function(){var g=gOf(r);return '<td>'+(g!=null?fn(g,2)+' đ/'+un(it.u)+(r[5]==null?'<small>theo bảng giá</small>':''):'')+'</td><td>'+(g!=null?fn(r[1]*g,0)+' đ':'')+'</td>'})():'')+'</tr>'}).join('')+(d.loai!=='kk'?(function(){var t=0;d.cur.rows.forEach(function(r){var g=gOf(r);if(g!=null)t+=r[1]*g});return '<tr><td colspan="4"><b>Tổng tiền</b></td><td><b>'+fn(t,0)+' đ</b></td></tr>'})():'')+'</table></div>'}
 /* ---------- soạn phiếu ---------- */
 function allItems(){if(ED&&ED.allow)return ED.allow.slice();var a=D.items.concat(D.extra).map(function(r){return r[0]});(ED.cs||[]).forEach(function(c){if(a.indexOf(c[0])<0)a.push(c[0])});return a}
 function newRow(c){var it=item(c);return {c:c,a:null,b:null,ub:it.subs.length?it.subs[0].u:'',g:null,gt:null,gs:null,gm:0,sel:0,bad:{}}}
@@ -168,7 +185,7 @@ function vEd(){var e=ED,h='<div class="cd"><h3>'+(e.gv?'Phiếu kiểm kê đư�
 function loc2(){var e=ED,q=nz(e.q),n=0,tot=0,cnt={},fill={},w=0,mon=0;
  allItems().forEach(function(c){var it=item(c),r=e.rows[c],has=r&&(r.a!=null||r.b!=null),ok=(!q||nz(it.n+' '+c).indexOf(q)>=0)&&(q||!e.g||it.g===e.g);
   cnt[it.g]=(cnt[it.g]||0)+1;if(has){fill[it.g]=(fill[it.g]||0)+1;n++;var l0=lineOf(c),t0=tong(l0);if(e.loai!=='kk'&&l0.g!=null&&t0!=null)mon+=t0*l0.g}tot++;
-  var row=document.querySelector('.kr[data-r="'+(window.CSS&&CSS.escape?CSS.escape(c):c)+'"]');if(row){row.hidden=!ok;if(ok)w++;var ws=warnsOf(c);row.classList.toggle('pk',ws.some(function(y){return y[0]!=='info'}));row.classList.toggle('has',!!has);var eq=row.querySelector('.keq');if(eq){var tt=has?tong(lineOf(c)):null;eq.textContent=(tt!=null&&curU(c,r)!==it.u)?'≈ '+fn(tt)+' '+un(it.u):''}var rr=r||{},ku=row.querySelector('.ku'),gi=row.querySelector('[data-f=g]');syncG(c,rr);if(ku)ku.textContent='đ/'+un(curU(c,rr));if(gi){var ag=autoG(c,rr);gi.placeholder=ag!=null?ps(ag):'giá';if(!rr.gm&&document.activeElement!==gi)gi.value=ps(rr.gt)}var tk=row.querySelector('.ktt');if(tk){var lg=has?lineOf(c):null,tq=lg?tong(lg):null;tk.textContent=(lg&&lg.g!=null&&tq!=null)?(rr.gm?'':'Giá theo bảng giá nhập · ')+'Thành tiền '+fn(tq*lg.g,0)+' đ':''}var x=row.querySelector('.kw');x.innerHTML=ws.map(function(y){return '<span class="'+(y[0]==='err'?'er':y[0]==='info'?'in':'wn')+'">'+(y[0]==='info'?'ℹ ':'⚠ ')+esc(y[1])+'</span>'}).join('')}});
+  var row=document.querySelector('.kr[data-r="'+(window.CSS&&CSS.escape?CSS.escape(c):c)+'"]');if(row){row.hidden=!ok;if(ok)w++;var ws=warnsOf(c);row.classList.toggle('pk',ws.some(function(y){return y[0]!=='info'}));row.classList.toggle('has',!!has);var eq=row.querySelector('.keq');if(eq){var tt=has?tong(lineOf(c)):null;eq.textContent=(tt!=null&&tt>0)?(allEq(c,tt,curU(c,r))?'≈ '+allEq(c,tt,curU(c,r)):''):''}var rr=r||{},ku=row.querySelector('.ku'),gi=row.querySelector('[data-f=g]');syncG(c,rr);if(ku)ku.textContent='đ/'+un(curU(c,rr));if(gi){var ag=autoG(c,rr);gi.placeholder=ag!=null?ps(ag):'giá';if(!rr.gm&&document.activeElement!==gi)gi.value=ps(rr.gt)}var tk=row.querySelector('.ktt');if(tk){var lg=has?lineOf(c):null,tq=lg?tong(lg):null;tk.textContent=(lg&&lg.g!=null&&tq!=null)?(rr.gm?'':'Giá theo bảng giá nhập · ')+'Thành tiền '+fn(tq*lg.g,0)+' đ':''}var x=row.querySelector('.kw');x.innerHTML=ws.map(function(y){return '<span class="'+(y[0]==='err'?'er':y[0]==='info'?'in':'wn')+'">'+(y[0]==='info'?'ℹ ':'⚠ ')+esc(y[1])+'</span>'}).join('')}});
  $('kvn').hidden=w>0;var pg=$('kpg');pg.innerHTML='<b>'+n+'</b> / '+tot+' mã đã nhập'+(e.loai!=='kk'&&mon?' · Tổng tiền <b>'+fn(mon,0)+'</b> đ':'');pg.parentNode.style.setProperty('--p2',(tot?n/tot*100:0)+'%');
  $('kch').innerHTML='<button data-kk="gr" data-k="" class="'+(!e.g?'on':'')+'">Tất cả<i>'+n+'/'+tot+'</i></button>'+Object.keys(cnt).sort(function(a,b){return GR.indexOf(a)-GR.indexOf(b)}).map(function(g){return '<button data-kk="gr" data-k="'+esc(g)+'" class="'+(e.g===g?'on':'')+'">'+esc(g)+'<i>'+(fill[g]||0)+'/'+cnt[g]+'</i></button>'}).join('');
  var ns=Object.keys(e.rows).filter(function(c){return e.rows[c].sel}).length;
@@ -229,15 +246,15 @@ function napPos(){var d=dlg('<h3>Nạp báo cáo tồn kho POS</h3><p class="hin
 function coSL(q){q=Number(q);return isFinite(q)&&q>0}
 function xuatDlg(l){var d=dlg('<h3>Xuất Excel · '+LOAI[l]+'</h3><label>Chọn mã kho<select id="xk">'+D.kho.map(function(k){return '<option value="'+k.cn+'"'+(k.cn===cn()?' selected':'')+'>'+k.ma+' · '+esc(k.ten)+'</option>'}).join('')+'</select></label>'+(l==='nhap'?'<label>Phạm vi<select id="xp"><option value="day">Chỉ ngày đang chọn ('+dmy($('ngay').value)+')</option><option value="all">Tất cả các ngày</option></select></label>':'')+'<div id="xi" class="hint"></div><div class="kft"><form method="dialog"><button>Hủy</button></form><button class="pri" id="xg">Tải file Excel</button></div>');
  function rows(){var i=+qs(d,'#xk').value,all=l==='nhap'&&qs(d,'#xp').value==='all',m={},ord=[],day=$('ngay').value;
-  if(l==='tdk'){var G=gop(i,'9999-12-31');Object.keys(G.O).forEach(function(c){m[c]={q:G.O[c],g:null};ord.push(c)});build().live.filter(function(x){return x.loai==='tdk'&&x.cn===i}).sort(function(a,b){return a.cur.day.localeCompare(b.cur.day)}).forEach(function(x){x.cur.rows.forEach(function(r){if(m[r[0]]&&r[5]!=null)m[r[0]].g=r[5]})})}
-  else build().live.filter(function(x){return x.loai==='nhap'&&x.cn===i&&(all||x.cur.day===day)}).forEach(function(x){x.cur.rows.forEach(function(r){var k=r[0]+'|'+(gOf(r)||0);if(!m[k]){m[k]={c:r[0],q:0,g:gOf(r)};ord.push(k)}m[k].q=r4(m[k].q+r[1])})});
+  if(l==='tdk'){var G=gop(i,'9999-12-31');Object.keys(G.O).forEach(function(c){m[c]={q:G.O[c],g:null,ex:null};ord.push(c)});build().live.filter(function(x){return x.loai==='tdk'&&x.cn===i}).sort(function(a,b){return a.cur.day.localeCompare(b.cur.day)}).forEach(function(x){x.cur.rows.forEach(function(r){if(m[r[0]]&&r[5]!=null)m[r[0]].g=r[5]})})}
+  else build().live.filter(function(x){return x.loai==='nhap'&&x.cn===i&&(all||x.cur.day===day)}).forEach(function(x){x.cur.rows.forEach(function(r){var k=r[0]+'|'+(gOf(r)||0),e0=exOf(r);if(!m[k]){m[k]={c:r[0],q:0,g:gOf(r),ex:0};ord.push(k)}m[k].q=r4(m[k].q+r[1]);m[k].ex=(m[k].ex!=null&&e0!=null)?m[k].ex+e0:null})});
   return {i:i,r:ord.map(function(k){var o=m[k];o.c=o.c||k;if(o.g==null&&BG[o.c])o.g=BG[o.c].p;return o}).filter(function(o){return coSL(o.q)})}}
  function info(){var x=rows();qs(d,'#xi').textContent='Số mã hàng: '+x.r.length+(x.r.length?'':' (chưa có dữ liệu: sẽ tải file mẫu trống để điền)')}
  d.addEventListener('change',info);info();
  qs(d,'#xg').addEventListener('click',function(){var x=rows();loadX(function(){var wb=XLSX.utils.book_new(),ma=D.kho[x.i].ma,dy=ymd($('ngay').value),A,mau,name;
-  if(l==='tdk'){A=[['Mã hàng hóa(*)','Tên hàng hoá','Mã đơn vị tính(*)','Số lượng','Giá']].concat(x.r.map(function(o){var it=item(o.c);return [o.c,it.n,it.u,o.q,o.g==null?0:o.g]}));mau=[A[0],['AAA','Hàng hoá A','THUNG',10,10000]];name='MAU_NHAP_TON_DAU_KY_'+ma+'_'+dy+'.xlsx'}
+  if(l==='tdk'){A=[['Mã hàng hóa(*)','Tên hàng hoá','Mã đơn vị tính(*)','Số lượng','Giá']].concat(x.r.map(function(o){var it=item(o.c);var z=xrow([o.c,o.q],o.g,o.ex);return [o.c,it.n,z.u,z.q,z.g]}));mau=[A[0],['AAA','Hàng hoá A','THUNG',10,10000]];name='MAU_NHAP_TON_DAU_KY_'+ma+'_'+dy+'.xlsx'}
   else{var H=['Mã hàng hóa (*)','Tên hàng hoá','Mã đơn vị tính (*)','Tên đơn vị tính','Số lượng (*)','Đơn giá','Giảm giá (%)','Tiền giảm giá','Vat','Tiền vat','Ghi chú','Tổng'];
-   A=[H,['item_id','item_name','unit_id','unit_name','quantity','price','discount','discount_amount','vat','amount_vat','note','sub_total']].concat(x.r.map(function(o){var it=item(o.c);return [o.c,it.n,it.u,un(it.u),o.q,o.g==null?0:o.g,'','','','','','']}));
+   A=[H,['item_id','item_name','unit_id','unit_name','quantity','price','discount','discount_amount','vat','amount_vat','note','sub_total']].concat(x.r.map(function(o){var it=item(o.c),z=xrow([o.c,o.q],o.g,o.ex);return [o.c,it.n,z.u,un(z.u),z.q,z.g,'','','','','','']}));
    mau=[H,['SP001','Sản phẩm 1','DVT001','Đơn vị tính 1',1,10000,10,1000,10,null,'Ghi chú',null]];name='NHAP_MUA_HANG_'+ma+'_'+dy+'.xlsx'}
   var w1=XLSX.utils.aoa_to_sheet(A);w1['!cols']=A[0].map(function(){return {wch:22}});XLSX.utils.book_append_sheet(wb,w1,'Dữ liệu dùng để import');
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(mau),'Dữ liệu mẫu');save(wb,name);d.close()})})}
@@ -245,11 +262,11 @@ function xuatPhieu(k){var d=build().docs[k]||gvDoc(k);if(!d)return;var l=d.loai,
  if(!R2.length)return bao('Phiếu không có mã nào có số lượng > 0 để xuất');
  loadX(function(){var wb=XLSX.utils.book_new(),A,mau,name;
   if(l==='nhap'){var H=['Mã hàng hóa (*)','Tên hàng hoá','Mã đơn vị tính (*)','Tên đơn vị tính','Số lượng (*)','Đơn giá','Giảm giá (%)','Tiền giảm giá','Vat','Tiền vat','Ghi chú','Tổng'];
-   A=[H,['item_id','item_name','unit_id','unit_name','quantity','price','discount','discount_amount','vat','amount_vat','note','sub_total']].concat(R2.map(function(r){var it=item(r[0]),g=gOf(r);return [r[0],it.n,it.u,un(it.u),r[1],g==null?0:g,'','','','','','']}));
+   A=[H,['item_id','item_name','unit_id','unit_name','quantity','price','discount','discount_amount','vat','amount_vat','note','sub_total']].concat(R2.map(function(r){var it=item(r[0]),z=xrow(r,gOf(r));return [r[0],it.n,z.u,un(z.u),z.q,z.g,'','','','','','']}));
    mau=[H,['SP001','Sản phẩm 1','DVT001','Đơn vị tính 1',1,10000,10,1000,10,null,'Ghi chú',null]];name='NHAP_MUA_HANG_'+ma+'_'+dy+'.xlsx'}
-  else if(l==='tdk'){A=[['Mã hàng hóa(*)','Tên hàng hoá','Mã đơn vị tính(*)','Số lượng','Giá']].concat(R2.map(function(r){var it=item(r[0]),g=gOf(r);return [r[0],it.n,it.u,r[1],g==null?0:g]}));
+  else if(l==='tdk'){A=[['Mã hàng hóa(*)','Tên hàng hoá','Mã đơn vị tính(*)','Số lượng','Giá']].concat(R2.map(function(r){var it=item(r[0]),z=xrow(r,gOf(r));return [r[0],it.n,z.u,z.q,z.g]}));
    mau=[A[0],['AAA','Hàng hoá A','THUNG',10,10000]];name='MAU_NHAP_TON_DAU_KY_'+ma+'_'+dy+'.xlsx'}
-  else{A=[['Mã hàng hóa(*)','Tên hàng hoá','Mã đơn vị tính(*)','Số lượng']].concat(R2.map(function(r){var it=item(r[0]);return [r[0],it.n,it.u,r[1]]}));
+  else{A=[['Mã hàng hóa(*)','Tên hàng hoá','Mã đơn vị tính(*)','Số lượng']].concat(R2.map(function(r){var it=item(r[0]),z=xrow(r,null);return [r[0],it.n,z.u,z.q]}));
    mau=[A[0],['AAA','Hàng hoá A','THUNG',10]];name='KIEM_KHO_'+ma+'_'+dy+'.xlsx'}
   var w1=XLSX.utils.aoa_to_sheet(A);w1['!cols']=A[0].map(function(){return {wch:22}});
   XLSX.utils.book_append_sheet(wb,w1,'Dữ liệu dùng để import');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(mau),'Dữ liệu mẫu');save(wb,name)})}
@@ -339,6 +356,7 @@ function qua(h){return !!h&&new Date(h+':00+07:00')<new Date()}
 function gvList(){var B=build();return Object.keys(B.gv).map(function(k){return B.gv[k]}).sort(function(a,b){return b.day.localeCompare(a.day)||String(b.at).localeCompare(String(a.at))})}
 function gvSt(g,B){return g.asg.map(function(a){var d=B.docs[g.k+'~'+a.u];return {u:a.u,c:a.c,d:d&&!d.del?d:null}})}
 function gvMerge(g,B){var rows=[];gvSt(g,B).forEach(function(a){a.c.forEach(function(c){var r=null;if(a.d)a.d.cur.rows.forEach(function(x){if(x[0]===c)r=x});rows.push({c:c,u:a.u,r:r,at:a.d?a.d.cur.at:null})})});return rows}
+window.KKX={allEq:allEq,chan:chanNhat,xrow:xrow};
 function gvDoc(k){var B=build(),g=B.gv[k];if(!g)return null;var rows=[];gvMerge(g,B).forEach(function(x){if(x.r)rows.push(x.r)});return {loai:'kk',cn:g.cn,cur:{day:g.day,rows:rows}}}
 function gvPill(g,B,n,t){return B.dd[g.k]?'<span class="pill ok">Đã duyệt</span>':n===t?'<span class="pill ok">Đủ '+n+'/'+t+' người nộp</span>':qua(g.han)?'<span class="pill er">Quá hạn · '+n+'/'+t+'</span>':'<span class="pill wn">Chờ nộp '+n+'/'+t+'</span>'}
 function vGv(){var B=build(),ad=isAD(),i=cn(),L=gvList().filter(function(g){return ad?g.cn===i:true});

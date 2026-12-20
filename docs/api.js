@@ -156,7 +156,7 @@ window.google={script:{get run(){
       document.querySelectorAll('.rw').forEach(function(r){var c=r.querySelector('[data-q]').dataset.q,o=r.querySelector('.qd'),t='';
         if(!o){o=document.createElement('small');o.className='qd';r.firstElementChild.appendChild(o)}
         if(c in cart){var u=dvn(c),q=cart[c],x=quy(c)[0];
-          t=f(q)+' '+u+(U(u)!==U(dv(c))?' = '+f(base(c,u,q))+' '+dv(c):x?' ≈ '+f(q/x[1])+' '+x[0]:'')}
+          var qb=base(c,u,q),o=tatca(c,qb,u);t=f4(q)+' '+u+(o?' = '+o:'')}
         o.textContent=t})};
     var ve0=window.ve;window.ve=function(){ve0();
       var b=document.querySelector('#m [data-cat]');if(b)b.parentNode.classList.add('cats');
@@ -177,7 +177,7 @@ window.google={script:{get run(){
         ghi({t:'ton',cn:+$('cn').value,lines:r.map(function(x){return[String(x[0]),x[6],x[2]]})});hoi('Đã nạp '+r.length+' dòng',null,function(){})})};
       window.thLoadX(chay,loi)};
     /* nạp lần lượt: công thức -> danh mục -> bảng giá -> kiểm tồn -> đơn vị -> nâng cấp (nhóm nút, chế biến, thống kê đặt hàng) */
-    (function nap(L){var f=L.shift();if(!f){window.xoaCheDoToi&&window.xoaCheDoToi();return ve()}var x=document.createElement('script');x.src=f;x.onload=function(){window.xoaCheDoToi&&window.xoaCheDoToi();nap(L)};x.onerror=function(){nap(L)};document.body.appendChild(x)})(['congthuc.js?v=2','danhmuc.js?v=3','banggia.js?v=1','bangianhap.js?v=1','kiemkho.js?v=13','donvi.js?v=3','nangcap.js?v=6','nhanvien.js?v=1']);
+    (function nap(L){var f=L.shift();if(!f){window.xoaCheDoToi&&window.xoaCheDoToi();return ve()}var x=document.createElement('script');x.src=f;x.onload=function(){window.xoaCheDoToi&&window.xoaCheDoToi();nap(L)};x.onerror=function(){nap(L)};document.body.appendChild(x)})(['congthuc.js?v=2','danhmuc.js?v=3','banggia.js?v=1','bangianhap.js?v=1','kiemkho.js?v=14','donvi.js?v=4','nangcap.js?v=7','nhanvien.js?v=1']);
     ve();
   });
 })();
