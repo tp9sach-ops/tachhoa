@@ -41,7 +41,7 @@ window.google={script:{get run(){
   window.xoaCheDoToi();
 })();
 
-/* ===== 2. ZALO-OPEN (theo minigame2): mở trong Zalo thì hiện bảng "MỞ BẰNG TRÌNH DUYỆT" ngay khi vào trang =====
+/* ===== 2. ZALO-OPEN (theo minigame2): mở trong Zalo thì hiện bảng "MỞ BẬ̀NG TRÌNH DUYỆT" ngay khi vào trang =====
    Android: intent:// mở trình duyệt mặc định. iPhone: x-safari-https:// mở Safari. Nếu sau ~1,6 giây trang vẫn còn ở Zalo thì hiện hướng dẫn bấm dấu ⋯ + nút Sao chép liên kết.
    Chọn "Tiếp tục trong Zalo": nhớ trong phiên, không hỏi lại. Thử trên máy tính: thêm ?zalo=1 vào link. Tắt hẳn: ?noz=1. */
 (function(){
@@ -155,8 +155,7 @@ window.google={script:{get run(){
     var cap0=window.capNhat;window.capNhat=function(){cap0();if(tab==='ban')return;
       document.querySelectorAll('.rw').forEach(function(r){var c=r.querySelector('[data-q]').dataset.q,o=r.querySelector('.qd'),t='';
         if(!o){o=document.createElement('small');o.className='qd';r.firstElementChild.appendChild(o)}
-        if(c in cart){var u=dvn(c),q=cart[c],x=quy(c)[0];
-          var qb=base(c,u,q),o=tatca(c,qb,u);t=f4(q)+' '+u+(o?' = '+o:'')}
+        if(c in cart){var u=dvn(c),q=cart[c],qb=base(c,u,q),eq=tatca(c,qb,u),dn=window.KK_DATA&&window.KK_DATA.donvi;t=f4(q)+' '+((dn&&dn[u])||u)+(eq?' = '+eq:'')}
         o.textContent=t})};
     var ve0=window.ve;window.ve=function(){ve0();
       var b=document.querySelector('#m [data-cat]');if(b)b.parentNode.classList.add('cats');
@@ -176,8 +175,22 @@ window.google={script:{get run(){
         r=r.slice(a+1).filter(function(x){return x[0]&&typeof x[6]==='number'});
         ghi({t:'ton',cn:+$('cn').value,lines:r.map(function(x){return[String(x[0]),x[6],x[2]]})});hoi('Đã nạp '+r.length+' dòng',null,function(){})})};
       window.thLoadX(chay,loi)};
-    /* nạp lần lượt: công thức -> danh mục -> bảng giá -> kiểm tồn -> đơn vị -> nâng cấp (nhóm nút, chế biến, thống kê đặt hàng) */
-    (function nap(L){var f=L.shift();if(!f){window.xoaCheDoToi&&window.xoaCheDoToi();return ve()}var x=document.createElement('script');x.src=f;x.onload=function(){window.xoaCheDoToi&&window.xoaCheDoToi();nap(L)};x.onerror=function(){nap(L)};document.body.appendChild(x)})(['congthuc.js?v=2','danhmuc.js?v=4','banggia.js?v=1','bangianhap.js?v=1','kiemkho.js?v=15','donvi.js?v=4','nangcap.js?v=7','nhanvien.js?v=1']);
+    /* Nạp các file chức năng. KHÔNG còn số ?v= phải tăng tay: mỗi lần mở trang đều hỏi máy chủ file nào đã đổi
+       (cache:'no-cache' = 304 nếu chưa đổi, đã đổi thì lấy bản mới ngay). Tải song song rồi chạy đúng thứ tự.
+       File nào fetch không được thì nạp bằng thẻ script kèm mã chống cache. */
+    (function(L){
+      var T=[],dem=0;
+      function xong(){window.xoaCheDoToi&&window.xoaCheDoToi()}
+      function chay(k){
+        if(k>=L.length){xong();return ve()}
+        if(T[k]!=null){var s=document.createElement('script');s.textContent=T[k]+'\n//# sourceURL='+L[k];document.body.appendChild(s);xong();return chay(k+1)}
+        var x=document.createElement('script');x.src=L[k]+'?_='+Date.now();x.onload=function(){xong();chay(k+1)};x.onerror=function(){chay(k+1)};document.body.appendChild(x);
+      }
+      if(!window.fetch)return chay(0);
+      L.forEach(function(f,k){
+        fetch(f,{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){T[k]=t},function(){}).then(function(){if(++dem===L.length)chay(0)});
+      });
+    })(['congthuc.js','danhmuc.js','banggia.js','bangianhap.js','kiemkho.js','donvi.js','nangcap.js','nhanvien.js','quydoi.js']);
     ve();
   });
 })();
