@@ -224,11 +224,13 @@ function napPos(){var d=dlg('<h3>Nạp báo cáo tồn kho POS</h3><p class="hin
   if(!out.length){d.close();return bao('Không thấy sheet nào có mã kho '+D.kho.map(function(k){return k.ma}).join(' hoặc ')+'. Kiểm tra lại file.')}
   d.close();hoi('Nạp báo cáo POS ngày '+dmy($('ngay').value)+': '+out.map(function(o){return o.k.ten+' ('+o.rows.length+' mã)'}).join(' và ')+'. Đồng ý?',null,function(){luu(out.map(function(o){return {t:'pos',cn:o.k.cn,day:$('ngay').value,rows:o.rows,name:f.name}}))})})})})}
 /* ---------- xuất Excel ---------- */
+/* Chỉ xuất dòng có số lượng > 0 (tránh lỗi khi up lên phần mềm bán hàng) */
+function coSL(q){q=Number(q);return isFinite(q)&&q>0}
 function xuatDlg(l){var d=dlg('<h3>Xuất Excel · '+LOAI[l]+'</h3><label>Chọn mã kho<select id="xk">'+D.kho.map(function(k){return '<option value="'+k.cn+'"'+(k.cn===cn()?' selected':'')+'>'+k.ma+' · '+esc(k.ten)+'</option>'}).join('')+'</select></label>'+(l==='nhap'?'<label>Phạm vi<select id="xp"><option value="day">Chỉ ngày đang chọn ('+dmy($('ngay').value)+')</option><option value="all">Tất cả các ngày</option></select></label>':'')+'<div id="xi" class="hint"></div><div class="kft"><form method="dialog"><button>Hủy</button></form><button class="pri" id="xg">Tải file Excel</button></div>');
  function rows(){var i=+qs(d,'#xk').value,all=l==='nhap'&&qs(d,'#xp').value==='all',m={},ord=[],day=$('ngay').value;
   if(l==='tdk'){var G=gop(i,'9999-12-31');Object.keys(G.O).forEach(function(c){m[c]={q:G.O[c],g:null};ord.push(c)});build().live.filter(function(x){return x.loai==='tdk'&&x.cn===i}).sort(function(a,b){return a.cur.day.localeCompare(b.cur.day)}).forEach(function(x){x.cur.rows.forEach(function(r){if(m[r[0]]&&r[5]!=null)m[r[0]].g=r[5]})})}
   else build().live.filter(function(x){return x.loai==='nhap'&&x.cn===i&&(all||x.cur.day===day)}).forEach(function(x){x.cur.rows.forEach(function(r){var k=r[0]+'|'+(gOf(r)||0);if(!m[k]){m[k]={c:r[0],q:0,g:gOf(r)};ord.push(k)}m[k].q=r4(m[k].q+r[1])})});
-  return {i:i,r:ord.map(function(k){var o=m[k];o.c=o.c||k;if(o.g==null&&BG[o.c])o.g=BG[o.c].p;return o})}}
+  return {i:i,r:ord.map(function(k){var o=m[k];o.c=o.c||k;if(o.g==null&&BG[o.c])o.g=BG[o.c].p;return o}).filter(function(o){return coSL(o.q)})}}
  function info(){var x=rows();qs(d,'#xi').textContent='Số mã hàng: '+x.r.length+(x.r.length?'':' (chưa có dữ liệu: sẽ tải file mẫu trống để điền)')}
  d.addEventListener('change',info);info();
  qs(d,'#xg').addEventListener('click',function(){var x=rows();loadX(function(){var wb=XLSX.utils.book_new(),ma=D.kho[x.i].ma,dy=ymd($('ngay').value),A,mau,name;
@@ -238,7 +240,8 @@ function xuatDlg(l){var d=dlg('<h3>Xuất Excel · '+LOAI[l]+'</h3><label>Chọn
    mau=[H,['SP001','Sản phẩm 1','DVT001','Đơn vị tính 1',1,10000,10,1000,10,null,'Ghi chú',null]];name='NHAP_MUA_HANG_'+ma+'_'+dy+'.xlsx'}
   var w1=XLSX.utils.aoa_to_sheet(A);w1['!cols']=A[0].map(function(){return {wch:22}});XLSX.utils.book_append_sheet(wb,w1,'Dữ liệu dùng để import');
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(mau),'Dữ liệu mẫu');save(wb,name);d.close()})})}
-function xuatPhieu(k){var d=build().docs[k]||gvDoc(k);if(!d)return;var l=d.loai,ma=kho(d.cn).ma,dy=ymd(d.cur.day),R2=d.cur.rows;
+function xuatPhieu(k){var d=build().docs[k]||gvDoc(k);if(!d)return;var l=d.loai,ma=kho(d.cn).ma,dy=ymd(d.cur.day),R2=d.cur.rows.filter(function(r){return coSL(r[1])});
+ if(!R2.length)return bao('Phiếu không có mã nào có số lượng > 0 để xuất');
  loadX(function(){var wb=XLSX.utils.book_new(),A,mau,name;
   if(l==='nhap'){var H=['Mã hàng hóa (*)','Tên hàng hoá','Mã đơn vị tính (*)','Tên đơn vị tính','Số lượng (*)','Đơn giá','Giảm giá (%)','Tiền giảm giá','Vat','Tiền vat','Ghi chú','Tổng'];
    A=[H,['item_id','item_name','unit_id','unit_name','quantity','price','discount','discount_amount','vat','amount_vat','note','sub_total']].concat(R2.map(function(r){var it=item(r[0]),g=gOf(r);return [r[0],it.n,it.u,un(it.u),r[1],g==null?0:g,'','','','','','']}));

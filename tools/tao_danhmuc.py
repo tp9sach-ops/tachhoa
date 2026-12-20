@@ -44,6 +44,9 @@ def main(a, b, c):
         for m in str(r[3] or "").split(","):
             m = m.strip()
             if m: qd.append([m, r[0], r[1], float(r[2])])
+    # Ghi đè quy đổi do cửa hàng xác nhận (1 Bịch ống hút phi 8 = 300 Cây)
+    for x in qd:
+        if x[0]=="4ZCLLVMWYVA6" and x[1]=="BICH" and x[2]=="CAY": x[3]=300.0
     out = {"kho": KHO, "items": items, "extra": extra, "qd": qd, "donvi": TEN_DV}
     sys.stdout.write("window.KK_DATA=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
 main(*sys.argv[1:4])
