@@ -69,3 +69,37 @@ function toggle(){return '<div class="dvt" role="group" aria-label="Kiểu đơn
 function loadOv(E){var o={};(E||[]).forEach(function(e){if(e.t==='dvo')o[e.c]={le:e.le,chan:e.chan}});OV=o;CACHE={}}
 window.DV={cat:CAT,units:units,info:info,pick:pick,f:f,toBase:toBase,show:show,both:both,name:name,num:num,norm:norm,cls:cls,prio:prio,mode:mode,hasMode:function(){return !!M},set:set,toggle:toggle,loadOv:loadOv};
 })();
+/* Quy đổi khi nhập số lượng (nhập kho, tồn đầu kỳ, công thức) dùng ĐÚNG bảng quy đổi đang hoạt động, giống Kiểm kho / Chế biến.
+   Nguồn: bảng nhúng sẵn trong danhmuc.js (chỉ dòng "Đang hoạt động", mốc D.qdAt) + quy tắc người dùng thêm SAU mốc đó.
+   - Nạp file quy đổi cũ (trước mốc) cho mã đã có trong bảng nhúng thì bỏ qua, tránh dòng "Không hoạt động" nạp nhầm trước đây.
+   - Nối được nhiều bước (vd Chai→Gram→ML); Kg=1000 Gram, Lít=1000 ML chỉ dùng khi bảng không nói gì khác.
+   - Đơn vị chưa có quy tắc thì để base cũ xử lý như trước. Mỗi cặp đơn vị chỉ giữ MỘT quy tắc (dòng nạp sau thay dòng trước, kể cả chiều ngược); khi hai đường nối ra hai kết quả khác nhau thì quy tắc mới hơn thắng. */
+(function(){
+var D=window.KK_DATA,V=window.DV;if(!D||!V||typeof window.base!=='function'||typeof window.quy!=='function'||typeof window.tinh!=='function')return;
+var CUT=D.qdAt||'',STATIC={},EDGE={},MEMO={},base0=window.base,tinh0=window.tinh;
+D.qd.forEach(function(r){(STATIC[r[0]]=STATIC[r[0]]||[]).push([r[1],r[2],r[3]])});
+function nu(u){return V.norm(u)}
+/* edge đứng trước = quy tắc mới hơn, thắng khi có hai đường nối ra hai kết quả khác nhau. Bảng nhúng giữ thứ tự file (dòng trên = mới hơn). */
+function put(c,r,init){if(!(r[2]>0))return;var a=nu(r[0]),b=nu(r[1]),same=function(x){return (x[0]===a&&x[1]===b)||(x[0]===b&&x[1]===a)};
+ var l=EDGE[c]=EDGE[c]||[];if(init){if(!l.some(same))l.push([a,b,+r[2]]);return}
+ EDGE[c]=[[a,b,+r[2]]].concat(l.filter(function(x){return !same(x)}))}
+function build(){EDGE={};MEMO={};Object.keys(STATIC).forEach(function(c){STATIC[c].forEach(function(r){put(c,r,true)})});
+ if(typeof E==='undefined'||!E||!E.forEach)return;
+ var bo={};E.forEach(function(e){if(e.t==='huy')bo[e.ref]=1});
+ E.forEach(function(e){if(!e||e.t==='huy'||bo[e.id])return;var rows=e.t==='qd'?e.rows:e.qd;if(!rows)return;
+  var cu=e.t==='qd'&&(!e.at||String(e.at)<CUT);
+  rows.forEach(function(r){if(cu&&STATIC[r[0]])return;put(r[0],[r[1],r[2],r[3]])})})}
+function walk(F,ed){for(var k=0,ch=true;ch&&k<12;k++){ch=false;ed.forEach(function(r){var a=r[0],b=r[1],q=r[2];
+ if(F[b]!=null&&F[a]==null){F[a]=F[b]*q;ch=true}else if(F[a]!=null&&F[b]==null){F[b]=F[a]/q;ch=true}})}}
+/* bảng hệ số của một mã: F[đơn vị]=bao nhiêu đơn vị chính; ds = các đơn vị nối được bằng quy tắc thật (không tính Kg/Lít ngầm hiểu) */
+function table(c){var it=(typeof S!=='undefined'&&S&&S.items)?S.items[c]:null,ci=V.cat[c],b=it?nu(it[2]):(ci?nu(ci.u):'');if(!b)return null;
+ var k=c+'|'+b;if(MEMO[k])return MEMO[k];var ed=EDGE[c]||[],fb=[],Fx={},F={};Fx[b]=1;F[b]=1;
+ if(b==='GR'||b==='KG')fb.push(['KG','GR',1000]);if(b==='ML'||b==='LIT')fb.push(['LIT','ML',1000]);
+ walk(Fx,ed);walk(F,fb.concat(ed));
+ return MEMO[k]={b:b,F:F,ds:Object.keys(Fx).filter(function(u){return u!==b&&F[u]>0})}}
+window.base=function(c,u,q){var t=table(c);if(t){var x=t.F[nu(u)];if(x!=null)return q*x}return base0(c,u,q)};
+window.quy=function(c){var t=table(c);if(!t)return [];return t.ds.map(function(u){return [u,t.F[u]]}).sort(function(a,b){return b[1]-a[1]})};
+window.tinh=function(){try{build()}catch(x){console.error(x)}return tinh0.apply(this,arguments)};
+try{build()}catch(x){}
+window.DV.qdHieuLuc=function(c){return (EDGE[c]||[]).map(function(r){return r.slice()})};
+})();
