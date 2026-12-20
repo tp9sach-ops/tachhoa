@@ -1,4 +1,3 @@
-
 /*******************************************************************
  *  TÁCH HOA - Kết ca · Tồn kho · Báo cáo nấu · Thống kê · Cảnh báo
  *  Gắn vào 1 Google Sheet (Tiện ích mở rộng > Apps Script).
