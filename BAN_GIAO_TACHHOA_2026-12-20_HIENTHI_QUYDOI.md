@@ -13,3 +13,8 @@
 - Chưa thử trên trình duyệt thật. File Excel xuất ra đổi cả cột Mã đơn vị tính (vd BICH, ONG); cần thử import iPOS 1 lần.
 - Quy tắc nạp thêm sau mốc `qdAt` (sự kiện `qd` trong nhật ký) chưa vào danh sách đơn vị khi xuất file / hiển thị ở Kiểm tồn (Kho và Tổng quan thì có).
 - `Index.html` ở thư mục gốc (bản Apps Script cũ) không sửa.
+
+## Cập nhật theo file quy đổi bản 9 (20/12/2026, chiều)
+- `docs/danhmuc.js` (?v=4): bảng quy đổi nạp lại đúng bản 9, chỉ dòng Đang hoạt động (112 quy tắc theo mã). Khác bản trước 2 dòng: thêm Cây→Bịch 10 cho ống hút phi 12 (8WHQJT472HBZ), bỏ Bịch→Ống 300 của ống hút phi 8 (4ZCLLVMWYVA6; app vẫn suy ra 1 Bịch = 300 Ống từ Cây→Bịch 10 và Cây→Ống 3000). Mốc `qdAt` đã đổi.
+- `docs/kiemkho.js` (?v=15): khi xuất file chỉ dùng đơn vị có quy tắc TRỰC TIẾP với đơn vị chuẩn (`it.rsubs`). Không xuất: Gram của Đường đen, Hộp/Gram của sirup xoài, Lít của Sirup quýt, Lít của Sữa tươi TH (quy tắc "Hộp = 1000 Lít" sai).
+- `KKX.gia`, `KKX.item` thêm vào để kiểm tra.

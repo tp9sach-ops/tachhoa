@@ -177,7 +177,7 @@ window.google={script:{get run(){
         ghi({t:'ton',cn:+$('cn').value,lines:r.map(function(x){return[String(x[0]),x[6],x[2]]})});hoi('Đã nạp '+r.length+' dòng',null,function(){})})};
       window.thLoadX(chay,loi)};
     /* nạp lần lượt: công thức -> danh mục -> bảng giá -> kiểm tồn -> đơn vị -> nâng cấp (nhóm nút, chế biến, thống kê đặt hàng) */
-    (function nap(L){var f=L.shift();if(!f){window.xoaCheDoToi&&window.xoaCheDoToi();return ve()}var x=document.createElement('script');x.src=f;x.onload=function(){window.xoaCheDoToi&&window.xoaCheDoToi();nap(L)};x.onerror=function(){nap(L)};document.body.appendChild(x)})(['congthuc.js?v=2','danhmuc.js?v=3','banggia.js?v=1','bangianhap.js?v=1','kiemkho.js?v=14','donvi.js?v=4','nangcap.js?v=7','nhanvien.js?v=1']);
+    (function nap(L){var f=L.shift();if(!f){window.xoaCheDoToi&&window.xoaCheDoToi();return ve()}var x=document.createElement('script');x.src=f;x.onload=function(){window.xoaCheDoToi&&window.xoaCheDoToi();nap(L)};x.onerror=function(){nap(L)};document.body.appendChild(x)})(['congthuc.js?v=2','danhmuc.js?v=4','banggia.js?v=1','bangianhap.js?v=1','kiemkho.js?v=15','donvi.js?v=4','nangcap.js?v=7','nhanvien.js?v=1']);
     ve();
   });
 })();

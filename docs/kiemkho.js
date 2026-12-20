@@ -18,14 +18,16 @@ D.items.concat(D.extra).forEach(function(r){CAT[r[0]]={c:r[0],n:r[1],u:r[2],g:r[
 (function(){var E={};D.qd.forEach(function(r){(E[r[0]]=E[r[0]]||[]).push(r)});
  function walk(F,ed){for(var k=0,ch=true;ch&&k<8;k++){ch=false;ed.forEach(function(r){var a=r[1],b=r[2],q=r[3];if(!q)return;
   if(F[b]!=null&&F[a]==null){F[a]=F[b]*q;ch=true}else if(F[a]!=null&&F[b]==null){F[b]=F[a]/q;ch=true}})}}
- Object.keys(CAT).forEach(function(c){var it=CAT[c],F={},FR={},ed=[];F[it.u]=1;FR[it.u]=1;
+ Object.keys(CAT).forEach(function(c){var it=CAT[c],F={},ed=[];F[it.u]=1;
   if(it.u==='GR'||it.u==='KG')ed.push([c,'KG','GR',1000]);if(it.u==='ML'||it.u==='LIT')ed.push([c,'LIT','ML',1000]);ed=ed.concat(E[c]||[]);
-  walk(F,ed);walk(FR,E[c]||[]);
+  walk(F,ed);
   Object.keys(F).forEach(function(u){if(u!==it.u&&F[u]>0)it.subs.push({u:u,f:F[u]})});
-  /* rsubs: chỉ các đơn vị nối được bằng quy tắc THẬT trong bảng iPOS (không tính Kg=1000 Gram, Lít=1000 ML ngầm hiểu), dùng khi xuất file */
-  /* quy tắc vô lý trong file iPOS (vd 1 Hộp = 1000 ML và 1 Hộp = 1000 Lít) làm Lít/ML hoặc Kg/Gram lệch 1000 lần: bỏ đơn vị lệch khỏi danh sách xuất file */
-  [['LIT','ML',1000],['KG','GR',1000]].forEach(function(p){var a=FR[p[0]],b=FR[p[1]];if(a!=null&&b!=null&&Math.abs(a/b-p[2])>1e-6*p[2])[p[0],p[1]].forEach(function(u){if(u!==it.u)delete FR[u]})});
-  it.rsubs=[];Object.keys(FR).forEach(function(u){if(u!==it.u&&FR[u]>0)it.rsubs.push({u:u,f:FR[u]})})})})();
+  /* rsubs: đơn vị dùng khi XUẤT FILE vào iPOS. Chỉ lấy đơn vị có quy tắc TRỰC TIẾP với đơn vị chuẩn của mã (iPOS không chắc nhận đơn vị chỉ nối được qua nhiều bước, hoặc nối ngầm Kg=1000 Gram, Lít=1000 ML). */
+  it.rsubs=[];(E[c]||[]).forEach(function(r){var q=r[3],u=null,f=0;if(!(q>0))return;if(r[1]===it.u){u=r[2];f=1/q}else if(r[2]===it.u){u=r[1];f=q}
+   if(u&&u!==it.u&&!it.rsubs.some(function(x){return x.u===u}))it.rsubs.push({u:u,f:f})});
+  /* quy tắc vô lý trong file iPOS (vd 1 Hộp = 1000 ML và 1 Hộp = 1000 Lít) làm Lít/ML hoặc Kg/Gram lệch 1000 lần: bỏ đơn vị lệch */
+  [['LIT','ML',1000],['KG','GR',1000]].forEach(function(p){var big=p[0],sm=p[1],bu=null;
+   it.rsubs=it.rsubs.filter(function(x){if(it.u===sm&&x.u===big)return Math.abs(x.f-p[2])<=1e-6*p[2];if(it.u===big&&x.u===sm)return Math.abs(x.f-1/p[2])<=1e-9;return true})})})})();
 Object.keys(CAT).forEach(function(c){CAT[c].subs.sort(function(a,b){return (a.f<1)===(b.f<1)?(a.f<1?b.f-a.f:a.f-b.f):(a.f<1?-1:1)})});
 /* bảng giá nhập (bangianhap.js): đổi giá của đơn vị trong bảng về giá trên đơn vị chuẩn; mã nhiều dòng lấy dòng tạo sau cùng */
 var BG={};(window.KK_GIANHAP||[]).forEach(function(r){var it=CAT[r[0]];if(!it)return;var p=null,s=null;
@@ -356,7 +358,7 @@ function qua(h){return !!h&&new Date(h+':00+07:00')<new Date()}
 function gvList(){var B=build();return Object.keys(B.gv).map(function(k){return B.gv[k]}).sort(function(a,b){return b.day.localeCompare(a.day)||String(b.at).localeCompare(String(a.at))})}
 function gvSt(g,B){return g.asg.map(function(a){var d=B.docs[g.k+'~'+a.u];return {u:a.u,c:a.c,d:d&&!d.del?d:null}})}
 function gvMerge(g,B){var rows=[];gvSt(g,B).forEach(function(a){a.c.forEach(function(c){var r=null;if(a.d)a.d.cur.rows.forEach(function(x){if(x[0]===c)r=x});rows.push({c:c,u:a.u,r:r,at:a.d?a.d.cur.at:null})})});return rows}
-window.KKX={allEq:allEq,chan:chanNhat,xrow:xrow};
+window.KKX={allEq:allEq,chan:chanNhat,xrow:xrow,gia:function(c){return BG[c]?BG[c].p:null},item:item};
 function gvDoc(k){var B=build(),g=B.gv[k];if(!g)return null;var rows=[];gvMerge(g,B).forEach(function(x){if(x.r)rows.push(x.r)});return {loai:'kk',cn:g.cn,cur:{day:g.day,rows:rows}}}
 function gvPill(g,B,n,t){return B.dd[g.k]?'<span class="pill ok">Đã duyệt</span>':n===t?'<span class="pill ok">Đủ '+n+'/'+t+' người nộp</span>':qua(g.han)?'<span class="pill er">Quá hạn · '+n+'/'+t+'</span>':'<span class="pill wn">Chờ nộp '+n+'/'+t+'</span>'}
 function vGv(){var B=build(),ad=isAD(),i=cn(),L=gvList().filter(function(g){return ad?g.cn===i:true});
