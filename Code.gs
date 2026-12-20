@@ -1,3 +1,4 @@
+
 /*******************************************************************
  *  TÁCH HOA - Kết ca · Tồn kho · Báo cáo nấu · Thống kê · Cảnh báo
  *  Gắn vào 1 Google Sheet (Tiện ích mở rộng > Apps Script).
@@ -8,7 +9,7 @@
 
 var TZ = 'Asia/Ho_Chi_Minh';
 var HDR = {
-  NhanVien: ['Ten', 'PIN', 'VaiTro', 'Token'],
+  NhanVien: ['Ten', 'PIN', 'VaiTro', 'Token', 'Quyen', 'Hang'],
   DanhMuc:  ['Loai', 'Ten', 'DonVi', 'Min'],
   SoLieu:   ['Ngay', 'Loai', 'Ten', 'A', 'B', 'C', 'D', 'E', 'NguoiSua', 'Luc'],
   KetCa:    ['Ngay', 'CN', 'Ca', 'Dau', 'Mat', 'CK', 'Chi', 'Dem', 'ChenhLech', 'GhiChu', 'Nguoi', 'Luc', 'MenhGia'],
@@ -58,6 +59,10 @@ function sh_(n) {
     s.getRange(1, 1, 1, HDR[n].length).setValues([HDR[n]]).setFontWeight('bold');
     s.getRange(1, 1, s.getMaxRows(), HDR[n].length).setNumberFormat('@');
     s.setFrozenRows(1);
+  } else if (HDR[n] && s.getLastColumn() < HDR[n].length) {
+    // sheet cũ: bổ sung cột mới (Quyen, Hang)
+    s.getRange(1, 1, 1, HDR[n].length).setValues([HDR[n]]).setFontWeight('bold');
+    s.getRange(1, 1, s.getMaxRows(), HDR[n].length).setNumberFormat('@');
   }
   return s;
 }
@@ -119,6 +124,23 @@ function napDanhMucSo() {
 }
 
 // ---------- Phiên + quyền ----------
+// Mục được phép dùng. admin/quanly: tất cả. Nhân viên: theo cột Quyen; để trống = như trước đây (mọi mục trừ Dữ liệu); '-' = không mục nào.
+var QUYEN_ALL = ['tq', 'ca', 'sg', 'tk', 'ban', 'kho', 'kt', 'ck', 'cb', 'dat', 'so', 'dl'];
+function quyen_(u) {
+  if (u.VaiTro === 'admin' || u.VaiTro === 'quanly') return QUYEN_ALL.slice();
+  var raw = String(u.Quyen || '').trim();
+  if (raw === '-') return [];
+  var q = raw.split(',').filter(function (k) { return QUYEN_ALL.indexOf(k) >= 0; });
+  return q.length ? q : QUYEN_ALL.filter(function (k) { return k !== 'dl'; });
+}
+function coQuyen_(u, k) { return quyen_(u).indexOf(k) >= 0; }
+function hang_(u) { return String(u.Hang || '').split('|').filter(String); }
+function thongTin(t) { var u = user_(t); return { ten: u.Ten, role: u.VaiTro, quyen: quyen_(u), hang: hang_(u) }; }
+// Danh sách tài khoản để giao phiếu kiểm (admin/quản lý). Không trả PIN.
+function dsNV(t) {
+  user_(t, ['admin', 'quanly']);
+  return read_('NhanVien').map(function (x) { return [x.Ten, x.VaiTro, quyen_(x).join(','), hang_(x).join('|')]; });
+}
 function user_(t, roles) {
   var u = null;
   if (t) read_('NhanVien').some(function (x) { if (String(x.Token).split(',').indexOf(t) >= 0) { u = x; return true; } });
@@ -169,13 +191,14 @@ function taiDuLieu(t, ngay) {
   read_('ChotSo').forEach(function (r) { if (r.Ngay === ngay) chot[r.Loai] = { Nguoi: r.Nguoi, Luc: r.Luc }; });
   return {
     chot: chot, ten: u.Ten, role: u.VaiTro, admin: u.VaiTro === 'admin', dm: dm, cur: cur, prev: prev, last: last, ca: ca,
-    nv: u.VaiTro === 'admin' ? read_('NhanVien').map(function (x) { return [x.Ten, x.VaiTro]; }) : []
+    quyen: quyen_(u), hang: hang_(u),
+    nv: u.VaiTro === 'admin' ? read_('NhanVien').map(function (x) { return [x.Ten, x.VaiTro, String(x.Quyen || ''), String(x.Hang || '')]; }) : []
   };
 }
 
 // Số liệu thô trong khoảng ngày để thống kê tiêu hao
 function thongKe(t, tu, den) {
-  user_(t);
+  var u0 = user_(t); if (!coQuyen_(u0, 'tk')) throw new Error('Bạn không có quyền xem thống kê');
   var rows = [];
   read_('SoLieu').forEach(function (r) {
     if (r.Ngay >= tu && r.Ngay <= den) rows.push([r.Ngay, r.Loai, r.Ten, r.A, r.B, r.C, r.D, r.E]);
@@ -192,6 +215,7 @@ function ngayOk_(u, ngay) {
 }
 function luuSoLieu(t, ngay, loai, rows) {
   var u = user_(t); ngayOk_(u, ngay);
+  if (!coQuyen_(u, 'sg')) throw new Error('Bạn không có quyền ghi sổ kho/nấu');
   if (loai !== 'kho' && loai !== 'nau') throw new Error('Loại không hợp lệ');
   var dem = 0, nowS = now_();
   sua_('SoLieu', function (v) {
@@ -206,6 +230,7 @@ function luuSoLieu(t, ngay, loai, rows) {
 }
 function luuKetCa(t, d) {
   var u = user_(t); ngayOk_(u, d.ngay);
+  if (!coQuyen_(u, 'ca')) throw new Error('Bạn không có quyền kết ca tiền');
   var n = function (x) { return Number(x) || 0; };
   var diff = n(d.dem) - (n(d.dau) + n(d.mat) - n(d.chi));
   sua_('KetCa', function (v) {
@@ -280,15 +305,28 @@ function nhapDanhMuc(t, text) {
   });
   return them;
 }
-function suaNV(t, ten, pin, role, xoa) {
+// Tạo / sửa / xóa tài khoản. quyen, hang: bỏ trống (undefined/null) = giữ nguyên; quyen '' = không cấp mục nào.
+function suaNV(t, ten, pin, role, xoa, quyen, hang) {
   var me = user_(t, ['admin']);
-  if (ten === me.Ten) throw new Error('Đổi tài khoản của chính bạn bằng nút Đổi PIN');
-  if (['admin', 'quanly', 'nhanvien'].indexOf(role) < 0) throw new Error('Vai trò không hợp lệ');
+  ten = String(ten || '').trim(); pin = String(pin || '').trim();
+  if (!ten) throw new Error('Cần nhập tên đăng nhập');
+  if (/[~,|]/.test(ten)) throw new Error('Tên không được chứa ~ , |');
+  if (ten.toLowerCase() === String(me.Ten).toLowerCase()) throw new Error('Đổi tài khoản của chính bạn bằng nút Đổi PIN');
+  if (!xoa && ['admin', 'quanly', 'nhanvien'].indexOf(role) < 0) throw new Error('Vai trò không hợp lệ');
+  var q = null, h = null;
+  if (quyen != null) {
+    var ql = String(quyen).split(',').filter(function (k) { return QUYEN_ALL.indexOf(k) >= 0; });
+    q = ql.length ? ql.join(',') : '-';
+  }
+  if (hang != null) h = String(hang).split('|').map(function (x) { return x.trim(); }).filter(String).join('|');
   sua_('NhanVien', function (v) {
-    var i = v.map(function (r) { return r[0]; }).indexOf(ten);
+    var i = v.map(function (r) { return String(r[0]).toLowerCase(); }).indexOf(ten.toLowerCase());
     if (xoa) { if (i >= 0) v.splice(i, 1); return v; }
-    if (!ten || (i < 0 && !pin)) throw new Error('Cần tên và PIN');
-    var row = [ten, pin || v[i][1], role, i >= 0 ? v[i][3] : ''];
+    if (pin && pin.length < 4) throw new Error('PIN tối thiểu 4 ký tự');
+    if (i < 0 && !pin) throw new Error('Tài khoản mới cần có PIN');
+    var o = i >= 0 ? v[i] : ['', '', '', '', '', ''];
+    var row = [i >= 0 ? o[0] : ten, pin || o[1], role, pin && i >= 0 ? '' : (o[3] || ''),
+               q != null ? q : (o[4] || ''), h != null ? h : (o[5] || '')];
     if (i >= 0) v[i] = row; else v.push(row);
     return v;
   });
