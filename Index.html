@@ -191,12 +191,14 @@ function cur_(m){
   return m.Loai==='kho'?r3(num(p.A)+num(p.B)):r3(num(p.A)+num(p.C)-num(p.D)-num(p.E));
 }
 function canhBao(){return D.dm.filter(function(m){var mn=num(m.Min),c=cur_(m);return mn>0&&c!==null&&c<=mn})}
+var TAB_Q={tq:'tq',ca:'ca',kho:'sg',nau:'sg',tk:'tk'};
+function okTab(k){if(k==='ql')return D.role!=='nhanvien';if(D.role!=='nhanvien'||!D.quyen)return true;return D.quyen.indexOf(TAB_Q[k])>=0}
 function render(){
   if(!D)return;
-  if(D.role==='nhanvien'&&tab==='ql')tab='tq';
-  if(!TABS[tab])tab='tq';
+  if(!TABS[tab]||!okTab(tab))tab=Object.keys(TABS).filter(okTab)[0]||'';
+  if(!tab){$('nav').innerHTML='';$('view').innerHTML='<div class="card">Tài khoản này chưa được cấp mục nào trên trang Két tiền. <button class="btn" onclick="location.href=\'index.html\'">Mở Kho</button></div>';return}
   var cb=canhBao().length;
-  $('nav').innerHTML=Object.keys(TABS).filter(function(k){return k!=='ql'||D.role!=='nhanvien'}).map(function(k){
+  $('nav').innerHTML=Object.keys(TABS).filter(okTab).map(function(k){
     return '<button class="'+(k===tab?'on':'')+'" onclick="go(\''+k+'\')"><span class="ic"><svg viewBox="0 0 24 24">'+TABS[k][1]+'</svg></span>'+TABS[k][0]+(k==='tq'&&cb?'<span class="bdg">'+cb+'</span>':'')+'</button>';
   }).join('');
   $('top').innerHTML='<input type="date" value="'+ngay+'" onchange="if(this.value){ngay=this.value;load()}">';
@@ -545,7 +547,7 @@ function quanLy(){
     h+='<div class="row" data-l="'+m.Loai+'" data-c="'+esc(m.Ten)+'"><input class="in" value="'+esc(m.Ten)+'" placeholder="Thêm món '+(m.Loai==='kho'?'kho':'nấu')+'"><input class="in" value="'+esc(m.DonVi)+'" style="width:64px" placeholder="ĐV"><input class="in" value="'+esc(m.Min)+'" style="width:64px" inputmode="decimal" placeholder="Min"><button class="btn sm" onclick="mon(this)">Lưu</button>'+(m.Ten?'<button class="btn bad sm" onclick="mon(this,1)">Xóa</button>':'')+'</div>';
   });
   h+='</div>';
-  if(D.admin){h+='<div class="card"><h3>Nhân viên <small>(để trống PIN nếu không đổi)</small></h3>';
+  if(D.admin){h+='<div class="card"><h3>Nhân viên <small>(để trống PIN nếu không đổi)</small></h3><small>Phân quyền từng mục và nhóm hàng kiểm: Kho › Khác › Nhân viên.</small>';
     D.nv.concat([['','nhanvien']]).forEach(function(n){
       h+='<div class="row"><input class="in" value="'+esc(n[0])+'" placeholder="Thêm nhân viên"><input class="in" placeholder="PIN" style="width:80px"><select class="in" style="width:110px">'+['nhanvien','quanly','admin'].map(function(r){return '<option'+(r===n[1]?' selected':'')+'>'+r+'</option>'}).join('')+'</select><button class="btn sm" onclick="nv(this)">Lưu</button>'+(n[0]?'<button class="btn bad sm" onclick="nv(this,1)">Xóa</button>':'')+'</div>';
     });h+='<small>nhanvien: nhập hôm nay/hôm qua · quanly: sửa mọi ngày, xóa, danh mục · admin: thêm cả nhân viên.</small></div>';}
