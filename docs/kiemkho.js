@@ -85,12 +85,10 @@ function canhBao(loai,l,x){var w=[],it=item(l.c),u=it.u,t=tong(l),fs=(it.subs||[
  if(it.custom)w.push(['warn','Sản phẩm thêm ngoài danh mục chuẩn, kiểm tra mã trước khi nhập vào phần mềm']);
  var lg=leGoi(l,it);if(lg)w.push(['info',lg]);
  if(t>((u==='GR'||u==='ML'||FINE[u])?300000:5000))w.push(['warn','Số rất lớn ('+fn(t)+' '+un(u)+'), kiểm tra lại đơn vị']);
- var hs=x.hist||[];if(hs.length&&t>0){var ref=hs[hs.length-1].t;if(ref>0){var r=t/ref;if(r>=5||r<=0.2){var kg=fs.some(function(f){return Math.abs(r/f-1)<0.12||Math.abs(r*f-1)<0.12});
-  w.push(['warn',(kg?'Nghi nhầm đơn vị: ':'Chênh lớn so với lần trước: ')+fn(t)+' so với '+fn(ref)+' '+un(u)+' ('+dmy(hs[hs.length-1].day)+')'])}}}
  if(loai==='kk'&&x.O!=null){var mx=r4(x.O+(x.N||0));if(t>mx+tol(mx))w.push(['err','Nhiều hơn tồn đầu kỳ + nhập mua ('+fn(mx)+' '+un(u)+'), có thể sai số hoặc thiếu phiếu nhập'])}
  if(loai==='kk'&&x.can!=null&&Math.abs(t-x.can)>tol(x.can)&&x.can>0&&(t/x.can>=3||t/x.can<=1/3))w.push(['warn','Lệch rất nhiều so với số cần kiểm ('+fn(x.can)+' '+un(u)+')']);
- if(loai!=='kk'&&l.g!=null){if(l.g<0)w.push(['err','Đơn giá âm']);var gs=(x.hist||[]).filter(function(h){return h.g>0});
-  if(l.g>0&&gs.length){var pg=gs[gs.length-1].g,rg=l.g/pg;if(rg>=3||rg<=1/3)w.push(['warn','Đơn giá lệch nhiều so với lần trước ('+fn(pg,0)+' đ), nghi sai đơn vị giá'])}}
+ if(loai!=='kk'&&l.g!=null){if(l.g<0)w.push(['err','Đơn giá âm']);}
+ 
  return w}
 /* số lẻ ở đơn vị đếm (hộp, chai, khay, cái...): hướng dẫn đổi sang đơn vị nhỏ hơn và nhập số nguyên */
 var MEAS={ML:1,GR:1,KG:1,L:1,LIT:1},FINE={CAI:1,CAY:1,ONG:1,VIEN:1,CUC:1,TRAI:1,MIENG:1,HAT:1,TAM:1,LY:1,PHAN:1};
