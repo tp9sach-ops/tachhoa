@@ -40,13 +40,17 @@ def main(a, b, c):
              for r in G.values() if r[0] not in have]
     qd = []
     for r in rows(b, "Dữ liệu"):
-        if not r[0] or (len(r) > 4 and r[4] and "hoạt" not in str(r[4])): continue
+        # Chỉ lấy quy tắc "Đang hoạt động". Lưu ý: "Không hoạt động" cũng chứa chữ "hoạt" nên không được lọc theo chữ đó.
+        if not r[0] or (len(r) > 4 and r[4] and kd(str(r[4])).strip() != "dang hoat dong"): continue
         for m in str(r[3] or "").split(","):
             m = m.strip()
             if m: qd.append([m, r[0], r[1], float(r[2])])
-    # Ghi đè quy đổi do cửa hàng xác nhận (1 Bịch ống hút phi 8 = 300 Cây)
-    for x in qd:
-        if x[0]=="4ZCLLVMWYVA6" and x[1]=="BICH" and x[2]=="CAY": x[3]=300.0
-    out = {"kho": KHO, "items": items, "extra": extra, "qd": qd, "donvi": TEN_DV}
+    # Bảng quy đổi phải đúng file phần mềm bán hàng (chỉ dòng đang hoạt động), không ghi đè tay ở đây.
+    # Cần đổi một quy tắc thì sửa trên phần mềm bán hàng rồi xuất lại file.
+    import datetime
+    codes = {i[0] for i in items} | {i[0] for i in extra}
+    for m in sorted({x[0] for x in qd} - codes):
+        sys.stderr.write("CANH BAO: ma %s co quy doi nhung khong co trong danh muc hang hoa\n" % m)
+    out = {"kho": KHO, "items": items, "extra": extra, "qd": qd, "qdAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z"), "donvi": TEN_DV}
     sys.stdout.write("window.KK_DATA=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
 main(*sys.argv[1:4])
