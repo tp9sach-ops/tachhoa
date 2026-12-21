@@ -36,8 +36,9 @@ function read(wb,name){var R=rows(wb.Sheets[wb.SheetNames[0]]),a=String((R[0]||[
    setSel(i,null);day=nay;out.push({t:'pos',cn:i,rows:L,name:name});log.push('✅ '+name+': tồn kho '+D.kho[i].ten+', '+L.length+' mã')});
   if(!out.length)log.push('❌ '+name+': không có sheet nào khớp mã kho của 2 cửa hàng');return out}
  log.push('❌ '+name+': không phải file BÁO CÁO TỒN KHO HIỆN TẠI');return []}
-function nap(files){log=['Đang đọc...'];view();window.thLoadX(function(){Promise.all([].map.call(files,function(f){return f.arrayBuffer().then(function(b){return [f.name,XLSX.read(b)]})})).then(function(L){
-  log=[];(function next(k){if(k>=L.length)return view();chain(read(L[k][1],L[k][0]),function(){next(k+1)})})(0)})},function(){log=['❌ Không tải được thư viện Excel'];view()})}
+function nap(files,after){var fin=after||view;log=['Đang đọc...'];fin();window.thLoadX(function(){Promise.all([].map.call(files,function(f){return f.arrayBuffer().then(function(b){return [f.name,XLSX.read(b)]})})).then(function(L){
+  log=[];(function next(k){if(k>=L.length)return fin();chain(read(L[k][1],L[k][0]),function(){next(k+1)})})(0)})},function(){log=['❌ Không tải được thư viện Excel'];fin()})}
+window.CKX={st:st,nap:nap,save:save,log:function(){return log},ten:ten,setSel:setSel,chonFile:function(id){var e=st().hist.filter(function(p){return p.id===id})[0];if(!e)return null;var moi=st().moi[e.cn]===e;setSel(e.cn,moi?null:id);return e}};
 /* ---------- lịch sử + xóa ---------- */
 function xoaPos(id){var e=st().hist.filter(function(p){return p.id===id})[0];if(!e)return;
  hoi('Xóa báo cáo tồn '+D.kho[e.cn].ten+' nạp lúc '+gio(e)+' ('+e.rows.length+' mã)? Nếu còn báo cáo nạp trước đó, app sẽ dùng lại báo cáo đó.',null,function(){
@@ -176,3 +177,5 @@ window.ve=function(){giu=tab==='cankho'?dangGo():null;try{old()}catch(x){console
  if(n&&!n.querySelector('[data-ck=tab]'))n.insertAdjacentHTML('beforeend','<button data-ck="tab" class="'+(tab==='cankho'?'on':'')+'"><svg viewBox="0 0 24 24"><path d="M12 4v16M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z"/></svg><span>Cân kho</span></button>');view()};
 window.ve();
 })();
+/* Nạp mục Kiểm kho (đối chiếu tồn, trừ hàng chế biến, nhật ký hao hụt) */
+(function(){var s=document.createElement('script');s.src='kiemkho2.js?_='+Date.now();document.body.appendChild(s)})();
