@@ -33,3 +33,6 @@ Có file báo cáo tồn kho POS (BAO_CAO_TON_KHO_HIEN_TAI, 2 sheet = 2 cửa h�
 
 ## Cập nhật 14:05: cột "Cần nhập tồn đầu kỳ"
 - `docs/cankho.js`: bảng mục 3 trên màn hình rộng (>=700px) có cột thứ 3 bên phải "Cần nhập tồn đầu kỳ" (chữ lớn, xanh = nhập thêm, cam = giảm, "✓ khớp"). Trên điện thoại vẫn hiện số gợi ý dưới tên hàng (2 cột) cho khỏi tràn ngang. Hai chỗ cùng class `.ck-g`, `lamMoi` cập nhật cả hai; CSS `.ck-d` (desktop) / `.ck-m` (mobile).
+
+## Cập nhật 14:12: lịch sử gập + tìm theo ngày
+- `docs/cankho.js` `lichSu()`: lịch sử là `<details id="ck-ls">` mặc định ĐÓNG (tiêu đề ghi số bản nạp · số bản đếm), bấm mũi tên mới sổ ra. Bên trong có ô "Tìm theo ngày" (`ck-hd`, lọc theo `e.day`, nút "Xem tất cả") và các dòng nhỏ gọn (font 12,5px: cửa hàng · số mã · giờ · người · đang dùng, tên file một dòng cắt bớt, nút Xóa nhỏ). Trạng thái mở/đóng giữ trong biến `hOpen` (không bị đóng lại khi app vẽ lại).

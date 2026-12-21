@@ -41,14 +41,18 @@ function xoaPos(id){var e=st().hist.filter(function(p){return p.id===id})[0];if(
 function xoaKk(k){var e=st().kkh.filter(function(p){return p.k===k})[0];if(!e)return;
  hoi('Xóa số thực tế '+D.kho[e.cn].ten+' ngày '+dm(e.day)+' ('+e.rows.length+' mã) đã lưu lúc '+gio(e)+'?',null,function(){
   save({t:'xpk',k:e.k,day:e.day},function(){log=['✅ Đã xóa số thực tế '+D.kho[e.cn].ten+' ngày '+dm(e.day)];try{localStorage.removeItem('ck_dem_'+e.cn)}catch(x){}dr[e.cn]=null;view()})})}
-function lichSu(){var s=st(),h='<div class="nc-cd"><h3>Lịch sử nạp file và số thực tế</h3><small style="display:block;margin-bottom:6px">Nạp nhầm hoặc lưu sai thì bấm Xóa. Báo cáo đang dùng là bản nạp mới nhất của từng cửa hàng.</small>';
- h+='<b>Báo cáo tồn đã nạp</b>';
- if(!s.hist.length)h+='<p class="nc-mu">Chưa nạp file nào.</p>';
- else h+=s.hist.map(function(e){var on=s.pos[e.cn]===e;return '<div style="border-top:1px solid #dde5ea;padding:6px 0;display:flex;gap:8px;align-items:center"><div style="flex:1"><b>'+esc(D.kho[e.cn].ten)+'</b>'+(on?' <span style="color:#1b7f3b">· đang dùng</span>':'')+'<small style="display:block">'+e.rows.length+' mã · '+esc(e.name||'')+'</small><small style="display:block">Nạp bởi '+esc(e.by||'?')+' lúc '+gio(e)+'</small></div><button class="del" data-ck="xp" data-id="'+esc(e.id)+'">Xóa</button></div>'}).join('');
- h+='<p style="margin:10px 0 2px"><b>Số thực tế đã lưu</b></p>';
- if(!s.kkh.length)h+='<p class="nc-mu">Chưa lưu số thực tế nào.</p>';
- else h+=s.kkh.map(function(e){return '<div style="border-top:1px solid #dde5ea;padding:6px 0;display:flex;gap:8px;align-items:center"><div style="flex:1"><b>'+esc(D.kho[e.cn].ten)+' · ngày '+dm(e.day)+'</b><small style="display:block">'+e.rows.length+' mã đã đếm</small><small style="display:block">Lưu bởi '+esc(e.by||'?')+' lúc '+gio(e)+'</small></div><button class="del" data-ck="xk" data-k="'+esc(e.k)+'">Xóa</button></div>'}).join('');
- return h+'</div>'}
+var hOpen=false,hDay='';
+function dong(t,e,btn){return '<div style="border-top:1px solid #dde5ea;padding:3px 0;display:flex;gap:6px;align-items:center;font-size:12.5px;line-height:1.3"><div style="flex:1;min-width:0">'+t+'</div><button class="del" '+btn+' style="padding:2px 8px;font-size:12px;min-height:0">Xóa</button></div>'}
+function lichSu(){var s=st(),f=function(e){return !hDay||e.day===hDay},H=s.hist.filter(f),Kk=s.kkh.filter(f),
+ h='<details id="ck-ls" class="nc-cd" style="padding:8px 12px"'+(hOpen?' open':'')+'><summary style="cursor:pointer;font-weight:600">Lịch sử nạp file và số thực tế ('+s.hist.length+' · '+s.kkh.length+')</summary>'+
+ '<p style="margin:6px 0"><label style="font-size:12.5px">Tìm theo ngày <input type="date" id="ck-hd" value="'+hDay+'"></label>'+(hDay?' <button data-ck="hd0" style="padding:2px 8px;font-size:12px;min-height:0">Xem tất cả</button>':'')+'</p>'+
+ '<b style="font-size:12.5px">Báo cáo tồn đã nạp</b>';
+ if(!H.length)h+='<p class="nc-mu" style="margin:2px 0;font-size:12.5px">Không có.</p>';
+ else h+=H.map(function(e){var on=s.pos[e.cn]===e;return dong('<b>'+esc(D.kho[e.cn].ten)+'</b> · '+e.rows.length+' mã · '+esc(gio(e))+' · '+esc(e.by||'?')+(on?' <span style="color:#1b7f3b">· đang dùng</span>':'')+'<small style="display:block;color:#78909c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(e.name||'')+'</small>',e,'data-ck="xp" data-id="'+esc(e.id)+'"')}).join('');
+ h+='<b style="font-size:12.5px;display:block;margin-top:6px">Số thực tế đã lưu</b>';
+ if(!Kk.length)h+='<p class="nc-mu" style="margin:2px 0;font-size:12.5px">Không có.</p>';
+ else h+=Kk.map(function(e){return dong('<b>'+esc(D.kho[e.cn].ten)+'</b> · ngày '+dm(e.day)+' · '+e.rows.length+' mã · '+esc(gio(e))+' · '+esc(e.by||'?'),e,'data-ck="xk" data-k="'+esc(e.k)+'"')}).join('');
+ return h+'</details>'}
 var dr={},sq='';
 function pnum(v){var x=window.NCX&&window.NCX.pn?window.NCX.pn(v):(String(v).trim()===''?null:Number(String(v).replace(',','.')));return x}
 function money(n){return Math.round(n).toLocaleString('vi-VN')}
@@ -114,14 +118,16 @@ function view(){if(tab!=='cankho')return;var s=st(),P=s.pos[cn],h='<div class="n
   h+=viewDem()}
  document.getElementById('m').innerHTML=h+'</div>'}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-ck]');if(!b)return;var a=b.dataset.ck;
- if(a==='tab'){tab='cankho';ve()}else if(a==='cn'){cn=+b.dataset.i;view()}else if(a==='luud')luuDem();else if(a==='xtdk')xuatTdk();else if(a==='xp')xoaPos(b.dataset.id);else if(a==='xk')xoaKk(b.dataset.k)});
+ if(a==='tab'){tab='cankho';ve()}else if(a==='cn'){cn=+b.dataset.i;view()}else if(a==='luud')luuDem();else if(a==='xtdk')xuatTdk();else if(a==='hd0'){hDay='';view()}else if(a==='xp')xoaPos(b.dataset.id);else if(a==='xk')xoaKk(b.dataset.k)});
 function lamMoi(c){var tr=document.querySelector('#ck-t tr[data-c="'+c.replace(/"/g,'\\"')+'"]'),P=st().pos[cn];if(!tr||!P)return;var m=posMap();[].forEach.call(tr.querySelectorAll('.ck-g'),function(x){x.innerHTML=sugHtml(c,m[c]||0)});var u=document.getElementById('ck-sum');if(u)u.innerHTML='<b>'+demSum(P)+'</b>';keep()}
 document.addEventListener('input',function(e){var t=e.target;
  if(t.dataset&&t.dataset.cq!=null){var d=draft(),c=t.dataset.cq;d[c]=d[c]||{q:'',u:V.cat[c]?K.item(c).u:''};d[c].q=t.value;lamMoi(c)}
  else if(t.id==='ck-s'){sq=t.value;var k=nz(sq);[].forEach.call(document.querySelectorAll('#ck-t tr[data-n]'),function(r){r.style.display=!k||r.dataset.n.indexOf(k)>=0?'':'none'})}});
 document.addEventListener('change',function(e){var t=e.target;if(t.dataset&&t.dataset.cu!=null){var d=draft(),c=t.dataset.cu;d[c]=d[c]||{q:'',u:''};d[c].u=t.value;return lamMoi(c)}
  if(t.id==='ck-d3'){day=t.value||day;return}
+ if(t.id==='ck-hd'){hDay=t.value;hOpen=true;return view()}
  if(t.id==='ck-f'&&t.files.length)nap(t.files);});
+document.addEventListener('toggle',function(e){if(e.target&&e.target.id==='ck-ls')hOpen=e.target.open},true);
 var old=window.ve;
 window.ve=function(){try{old()}catch(x){console.error(x)}var m=window.TH_ME,n=document.getElementById('nav');if(m&&m.role==='nhanvien')return;
  if(n&&!n.querySelector('[data-ck=tab]'))n.insertAdjacentHTML('beforeend','<button data-ck="tab" class="'+(tab==='cankho'?'on':'')+'"><svg viewBox="0 0 24 24"><path d="M12 4v16M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z"/></svg><span>Cân kho</span></button>');view()};
