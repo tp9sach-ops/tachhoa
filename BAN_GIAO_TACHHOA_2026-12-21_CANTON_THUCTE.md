@@ -1,0 +1,26 @@
+# Bàn giao: Tách Hoa – Nhập số thực tế và gợi ý tồn đầu kỳ (21/12/2026)
+
+## Quy tắc làm việc của ptg (chép nguyên văn, áp dụng cho mọi bàn giao)
+- Sau MỖI câu trả lời, đính kèm file bàn giao .md đã cập nhật để phiên mới không có trí nhớ vẫn tiếp tục chính xác và chi tiết; nếu không đủ chỗ làm hết thì gửi file bàn giao trước.
+- Sửa mã: đưa đoạn "tìm" đầy đủ (không viết tắt, không "...") để dán vào ô tìm của trình soạn thảo, rồi mã thay thế đầy đủ.
+- Cần xem phần mã nào thì hỏi ptg gửi.
+
+## Yêu cầu của ptg
+Có file báo cáo tồn kho POS (BAO_CAO_TON_KHO_HIEN_TAI, 2 sheet = 2 cửa hàng). Cần mục để nạp file, hiện tổng tồn, ptg đi kiểm thực tế và điền số, hệ thống gợi ý số cần nhập vào tồn đầu kỳ để khớp. Ví dụ: tồn POS -2, thực tế 4 → nhập 6 (= thực tế − tồn hiện tại).
+
+## Đã làm (chỉ sửa `docs/cankho.js`, tab "Cân kho")
+- Nạp file: dùng luôn bước 1 có sẵn (chọn file, app nhận sheet theo mã kho ZDD5R2G8N97Z = TÁCH HOA/CN1, ZQGM1JBQ9KJX = NVC/CN2). Sự kiện `pos` nay giữ thêm giá trị tiền, tên, đơn vị: rows [mã, SL, tổng tiền, tên, đơn vị] (code cũ chỉ đọc r[0], r[1] nên không ảnh hưởng).
+- Khối "Tổng tồn kho theo file đã nạp" (`tongHtml`): mỗi cửa hàng số mã, còn hàng, âm, giá trị; cộng 2 cửa hàng. Bảng chi tiết cũ gập vào `<details>`.
+- Mục mới "3. Nhập số thực tế · gợi ý tồn đầu kỳ" (`viewDem`): mỗi mã có ô số thực tế (gõ được 3+2, dấu phẩy) + chọn đơn vị (Chai/Lít/ML...), đổi về đơn vị chuẩn bằng `base()`. Gợi ý = thực tế − tồn POS: dương → "Nhập + X" (hiện đủ đơn vị bằng `V.both`), âm → "Giảm X (POS cao hơn thực tế)", bằng → khớp. Có ô tìm tên, đếm "đã nhập a/N mã". Bản nháp giữ trong localStorage `ck_dem_<cn>`.
+- Nút "Lưu số thực tế": ghi phiếu `pk` loai `kk` có `snap` (tồn POS lúc đếm) giống luồng phiếu đếm cũ, nên nút "File cân theo số đếm" và Kiểm tồn dùng chung được. Thêm `posId`, `posDay`. Cùng ngày + cùng cửa hàng thì ghi đè.
+- Nút "Tải file tồn đầu kỳ gợi ý (Excel)" (`xuatTdk`): sheet "Dữ liệu dùng để import" (Mã, Tên, Mã đơn vị, Số lượng, Giá, đơn vị chẵn nhất) cho mã cần nhập thêm; sheet "Can giam" cho mã POS cao hơn thực tế. Mã ngoài danh mục (vd Nước đá 4XA7A3GND6BR) bị bỏ khỏi file.
+- Mục "4. Cân kho" là phần cũ đánh số lại. Không sửa Api.gs, không cần dán lại Apps Script. `cankho.js` được nạp kèm `?_=Date.now()` nên Ctrl+F5 là đủ.
+
+## Kiểm tra
+- Chrome thật (420px), API giả, file thật của ptg: nạp 2 sheet (83 và 82 mã), nhập mứt dâu 4 (tồn -40) → Nhập +44 ML; phô mai tươi 0 → +0,722 Khay; rich 1+2 → +3,767 Hộp; lưu tạo 1 phiếu `pk kk` 3 mã; tải được file Excel đúng nội dung.
+- Chưa thử Apps Script thật; chưa thử import file vào iPOS.
+
+## Lưu ý
+- Số gợi ý tính theo báo cáo đang nạp: nên xuất báo cáo tồn đúng lúc đếm rồi nạp (nếu nạp báo cáo khác sau khi lưu số đếm sẽ có cảnh báo).
+- Giá trị tiền trong "Tổng tồn kho" chỉ có với báo cáo nạp sau bản này (báo cáo cũ không có tiền).
+- Dòng "Chưa có tồn đầu kỳ" (đỏ) ở mục 2 là của luồng cũ (tồn đầu kỳ trong app), không liên quan file gợi ý.
