@@ -143,6 +143,7 @@ function trang(){var h='<div class="kk">';
  $('m').innerHTML=h+'</div>';if(ED)loc2()}
 var HINT={tdk:'Nhập số tồn của từng mã vào đầu kỳ. Số mới nhất của mỗi mã được dùng để đối soát và xuất Excel.',nhap:'Ghi hàng mua về đầu ngày. Có thể xuất ra Excel để nhập vào phần mềm bán hàng.',kk:'Đếm hàng thực tế cuối ngày. Hệ thống đối chiếu với tồn đầu kỳ + nhập mua - xuất bán.'};
 function vList(l){var i=cn(),L=dsOf(l,i),h='<div class="cd"><div class="kr2"><div><b>'+LOAI[l]+'</b><small>Kho: '+esc(kho().ten)+' · Mã kho: '+kho().ma+'</small></div><div class="ka"><button class="pri" data-kk="moi">+ Phiếu mới</button><button data-kk="xuat">Xuất gộp nhiều phiếu</button></div></div><p class="hint">'+HINT[l]+'</p></div>';
+ if(l==='kk'&&window.KKF)h=window.KKF.html()+h;
  if(!L.length)return h+'<div class="cd kv">Chưa có phiếu nào cho kho này.</div>';
  return h+L.map(function(d){var w=canhBaoDoc(d).filter(function(x){return x.lv!=='info'}),e=d.cur,first=d.hist[0];
   return '<div class="cd" data-doc="'+d.k+'"><div class="kr2"><div><b>'+dmy(e.day)+' · '+e.rows.length+' mã</b>'+(e.note?'<small>Ghi chú: '+esc(e.note)+'</small>':'')+'<small>Lưu bởi '+esc(first.by||'?')+' lúc '+gio(first)+(d.hist.length>1?' · sửa gần nhất bởi '+esc(e.by||'?')+' lúc '+gio(e):'')+'</small></div>'+(w.length?'<span class="pill wn">⚠ '+w.length+'</span>':'<span class="pill ok">✓</span>')+'</div>'+
