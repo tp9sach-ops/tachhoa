@@ -69,6 +69,8 @@ function tongHtml(){var s=st(),A=0,Z=0,M=0,h='<div class="nc-cd" style="margin:0
  return h+'<small style="display:block"><b>Cộng 2 cửa hàng: '+A+' dòng · '+Z+' dòng âm · giá trị '+money(M)+' đ</b></small></div>'}
 function giaBase(c){var g=K.gia(c);if(g!=null&&g>0)return g;var P=st().pos[cn],r=P&&P.rows.filter(function(x){return x[0]===c})[0];return r&&r[1]>0&&r[2]>0?r[2]/r[1]:null}
 function dgia(n){return (Math.round(n*100)/100).toLocaleString('vi-VN',{maximumFractionDigits:2})}
+function quyHtml(c){if(!V.cat[c])return '';var b=K.item(c).u,bn=V.name(b),L=V.units(c).filter(function(x){return x.u!==b&&x.f>0}).sort(function(x,y){return y.f-x.f}),o=L.map(function(x){return x.f>=1?'1 '+V.name(x.u)+' = '+V.num(x.f)+' '+bn:'1 '+bn+' = '+V.num(1/x.f)+' '+V.name(x.u)});
+ return o.length?'Quy đổi: '+o.map(esc).join(' · '):''}
 function giaHtml(c,u){var g=giaBase(c);if(g==null||!V.cat[c])return 'Đơn giá: chưa có';u=u||K.item(c).u;return 'Đơn giá: <b>'+dgia(g*V.toBase(c,u,1))+' đ</b>/'+esc(V.name(u))}
 function sugHtml(c,pos){var d=draft()[c]||{},q=pnum(d.q||'');
  if(q==null)return '<span style="color:#78909c">chưa đếm</span>';
@@ -88,7 +90,7 @@ function viewDem(){var s=st(),P=s.pos[cn];if(!P)return '';sq='';var d=draft(),o=
  P.rows.map(function(r){var c=r[0],x=d[c]||{},bu=V.cat[c]?K.item(c).u:'',us='',su=x.u||bu;
   if(V.cat[c]){var si=V.info(c),a=si.le.concat(si.chan);us=a.length>1?'<select data-cu="'+esc(c)+'" style="max-width:86px">'+a.map(function(y){return '<option value="'+y.u+'"'+(y.u===su?' selected':'')+'>'+esc(V.name(y.u))+'</option>'}).join('')+'</select>':'<small>'+esc(V.name(bu))+'</small>'}
   else us='<small>'+esc(r[4]||'')+'</small>';
-  return '<tr data-c="'+esc(c)+'" data-n="'+esc(nz(ten(c)))+'"><td style="text-align:left"><div style="width:48vw;max-width:340px;white-space:normal;word-break:break-word"><b>'+esc(ten(c))+'</b><small style="display:block;color:'+(r[1]<0?'#c62828':'inherit')+'">Tồn: '+(V.cat[c]?sl(c,r[1]):V.num(r[1]))+'</small><small class="ck-p" style="display:block;color:#455a64">'+giaHtml(c,su)+'</small><div class="ck-g ck-m" style="margin-top:3px">'+sugHtml(c,r[1])+'</div></div></td><td style="white-space:nowrap"><input inputmode="decimal" autocomplete="off" data-cq="'+esc(c)+'" value="'+esc(x.q||'')+'" style="width:58px"> '+us+'</td><td class="ck-g ck-d" style="text-align:left;min-width:230px">'+sugHtml(c,r[1])+'</td></tr>'}).join('')+'</table></div>'+
+  return '<tr data-c="'+esc(c)+'" data-n="'+esc(nz(ten(c)))+'"><td style="text-align:left"><div style="width:48vw;max-width:340px;white-space:normal;word-break:break-word"><b>'+esc(ten(c))+'</b><small style="display:block;color:'+(r[1]<0?'#c62828':'inherit')+'">Tồn: '+(V.cat[c]?sl(c,r[1]):V.num(r[1]))+'</small><small class="ck-p" style="display:block;color:#455a64">'+giaHtml(c,su)+'</small>'+(quyHtml(c)?'<small style="display:block;color:#37717f">'+quyHtml(c)+'</small>':'')+'<div class="ck-g ck-m" style="margin-top:3px">'+sugHtml(c,r[1])+'</div></div></td><td style="white-space:nowrap"><input inputmode="decimal" autocomplete="off" data-cq="'+esc(c)+'" value="'+esc(x.q||'')+'" style="width:58px"> '+us+'</td><td class="ck-g ck-d" style="text-align:left;min-width:230px">'+sugHtml(c,r[1])+'</td></tr>'}).join('')+'</table></div>'+
  '<p><button class="pri" data-ck="luud">Lưu số thực tế</button> <button data-ck="xtdk">Tải file tồn đầu kỳ gợi ý (Excel)</button></p></div>';
  return h}
 function nz(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase()}

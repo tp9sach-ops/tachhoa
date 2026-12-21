@@ -39,3 +39,6 @@ Có file báo cáo tồn kho POS (BAO_CAO_TON_KHO_HIEN_TAI, 2 sheet = 2 cửa h�
 
 ## Cập nhật 14:15: đơn giá theo đơn vị tính
 - `docs/cankho.js`: dưới tên hàng có dòng "Đơn giá: X đ/<đơn vị đang chọn>", tự đổi khi đổi ô đơn vị (giá đơn vị chuẩn x hệ số `V.toBase(c,u,1)`; vd mứt dâu 98,39 đ/ML = 98.390 đ/Chai). Nguồn giá: `K.gia(c)` (bảng giá nhập `bangianhap.js`), nếu không có thì lấy tổng tiền / số lượng của báo cáo POS (chỉ khi tồn > 0), không có nữa thì ghi "chưa có". Cột gợi ý thêm "≈ thành tiền đ" (số cần nhập x giá) (`giaBase`, `giaHtml`, `dgia`). File Excel xuất vẫn dùng đúng giá theo đơn vị chẵn (`K.xrow`).
+
+## Cập nhật 14:31: dòng "Quy đổi"
+- `docs/cankho.js` `quyHtml(c)`: dưới đơn giá có dòng "Quy đổi: 1 Chai = 1.000 ML · 1 Lít = 1.000 ML ..." lấy từ `V.units(c)` (đơn vị lớn hơn chuẩn: 1 <đv> = f <chuẩn>; đơn vị nhỏ hơn chuẩn: 1 <chuẩn> = 1/f <đv>, vd 1 Khay = 54 Viên). Dữ liệu quy đổi lấy từ danhmuc.js nên sai quy đổi thì sửa ở file quy đổi, không sửa ở đây.
