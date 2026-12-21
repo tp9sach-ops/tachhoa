@@ -53,7 +53,8 @@ function lichSu(){var s=st(),f=function(e){return !hDay||e.day===hDay},H=s.hist.
  if(!Kk.length)h+='<p class="nc-mu" style="margin:2px 0;font-size:12.5px">Không có.</p>';
  else h+=Kk.map(function(e){return dong('<b>'+esc(D.kho[e.cn].ten)+'</b> · ngày '+dm(e.day)+' · '+e.rows.length+' mã · '+esc(gio(e))+' · '+esc(e.by||'?'),e,'data-ck="xk" data-k="'+esc(e.k)+'"')}).join('');
  return h+'</details>'}
-var dr={},sq='';
+var dr={},sq='',off={};
+function offs(){return off[cn]||(off[cn]={})}
 function pnum(v){var x=window.NCX&&window.NCX.pn?window.NCX.pn(v):(String(v).trim()===''?null:Number(String(v).replace(',','.')));return x}
 function money(n){return Math.round(n).toLocaleString('vi-VN')}
 function lsKey(){return 'ck_dem_'+cn}
@@ -79,19 +80,20 @@ function sugHtml(c,pos){var d=draft()[c]||{},q=pnum(d.q||'');
  if(Math.abs(df)<=1e-4)return '<b style="color:#1b7f3b">✓ khớp</b>';
  if(df>0)var gb=giaBase(c),tt=gb!=null?' · ≈ '+money(df*gb)+' đ':'';return '<b style="color:#1b7f3b">Nhập + '+show(df)+'</b><small style="display:block">vào tồn đầu kỳ'+tt+'</small>';
  var gb2=giaBase(c),tt2=gb2!=null?' · ≈ '+money(-df*gb2)+' đ':'';return '<b style="color:#b26a00">Giảm '+show(df)+'</b><small style="display:block">POS đang cao hơn thực tế'+tt2+'</small>'}
-function demCount(P){var n=0,l=0,d=draft();P.rows.forEach(function(r){var x=d[r[0]];if(!x)return;var q=pnum(x.q||'');if(q==null||isNaN(q))return;n++;
- var a=V.cat[r[0]]?base(r[0],x.u||K.item(r[0]).u,q):q;if(Math.abs(a-r[1])>1e-4)l++});return {n:n,l:l}}
-function demSum(P){var c=demCount(P);return 'Đã nhập số thực tế '+c.n+'/'+P.rows.length+' mã · '+c.l+' mã cần chỉnh tồn đầu kỳ'}
+function okq(x){var q=pnum((x&&x.q)||'');return q!=null&&!isNaN(q)&&q>=0}
+function demCount(P){var n=0,l=0,ch=0,d=draft();P.rows.forEach(function(r){var x=d[r[0]];if(!x)return;var q=pnum(x.q||'');if(q==null||isNaN(q))return;n++;if(!offs()[r[0]])ch++;
+ var a=V.cat[r[0]]?base(r[0],x.u||K.item(r[0]).u,q):q;if(Math.abs(a-r[1])>1e-4)l++});return {n:n,l:l,ch:ch}}
+function demSum(P){var c=demCount(P);return 'Đã nhập số thực tế '+c.n+'/'+P.rows.length+' mã · '+c.l+' mã cần chỉnh tồn đầu kỳ · đã chọn xuất file '+c.ch+' mã'}
 function viewDem(){var s=st(),P=s.pos[cn];if(!P)return '';sq='';var d=draft(),o=D.kho[cn],pk=s.kk[cn];
  var h='<div class="nc-cd"><h3>3. Nhập số thực tế · gợi ý tồn đầu kỳ</h3><p>Đi kiểm hàng thật rồi điền vào cột <b>Thực tế</b> (hết hàng ghi 0, chưa đếm để trống, có thể gõ 3+2). Cột cuối cho biết cần <b>nhập thêm bao nhiêu vào tồn đầu kỳ</b> để tồn trên phần mềm bán hàng bằng số thực tế (= thực tế − tồn hiện tại, vd tồn -2, thực tế 4 → nhập 6). Điền xong bấm Lưu, số đếm được giữ lại cho lần sau.</p>'+
  '<p><label>Ngày đếm <input type="date" id="ck-d3" value="'+day+'"></label> <input id="ck-s" placeholder="Tìm tên hàng" value="" style="width:160px"></p>'+
  (pk&&pk.snap&&P.id&&pk.posId&&pk.posId!==P.id?'<p class="warnx" style="color:#b26a00">Số đếm đã lưu ngày '+dm(pk.day)+' dựa trên báo cáo tồn khác báo cáo đang nạp. Gợi ý bên dưới tính theo báo cáo ĐANG NẠP, nên nạp báo cáo tồn xuất đúng lúc đếm.</p>':'')+
- '<p><b>Cửa hàng đang chọn: '+esc(o.ten)+'</b> (đổi cửa hàng ở nút phía trên)</p><p id="ck-sum"><b>'+demSum(P)+'</b></p><div class="tw"><table id="ck-t"><tr><th>Hàng</th><th>Thực tế</th><th class="ck-d">Cần nhập tồn đầu kỳ</th></tr>'+
+ '<p><b>Cửa hàng đang chọn: '+esc(o.ten)+'</b> (đổi cửa hàng ở nút phía trên)</p><p id="ck-sum"><b>'+demSum(P)+'</b></p><p><button data-ck="csall">Chọn tất cả đã đếm</button> <button data-ck="csnone">Bỏ chọn tất cả</button> <button class="pri" data-ck="xton">Tải Excel tồn cuối (đã chọn)</button></p><div class="tw"><table id="ck-t"><tr><th>Hàng</th><th>Thực tế</th><th class="ck-d">Cần nhập tồn đầu kỳ</th></tr>'+
  P.rows.map(function(r){var c=r[0],x=d[c]||{},bu=V.cat[c]?K.item(c).u:'',us='',su=x.u||bu;
   if(V.cat[c]){var si=V.info(c),a=si.le.concat(si.chan);us=a.length>1?'<select data-cu="'+esc(c)+'" style="max-width:86px">'+a.map(function(y){return '<option value="'+y.u+'"'+(y.u===su?' selected':'')+'>'+esc(V.name(y.u))+'</option>'}).join('')+'</select>':'<small>'+esc(V.name(bu))+'</small>'}
   else us='<small>'+esc(r[4]||'')+'</small>';
-  return '<tr data-c="'+esc(c)+'" data-n="'+esc(nz(ten(c)))+'"><td style="text-align:left"><div style="width:48vw;max-width:340px;white-space:normal;word-break:break-word"><b>'+esc(ten(c))+'</b><small style="display:block;color:'+(r[1]<0?'#c62828':'inherit')+'">Tồn: '+(V.cat[c]?sl(c,r[1]):V.num(r[1]))+'</small><small class="ck-p" style="display:block;color:#455a64">'+giaHtml(c,su)+'</small>'+(quyHtml(c)?'<small style="display:block;color:#37717f">'+quyHtml(c)+'</small>':'')+'<div class="ck-g ck-m" style="margin-top:3px">'+sugHtml(c,r[1])+'</div></div></td><td style="white-space:nowrap"><input inputmode="decimal" autocomplete="off" data-cq="'+esc(c)+'" value="'+esc(x.q||'')+'" style="width:58px"> '+us+'</td><td class="ck-g ck-d" style="text-align:left;min-width:230px">'+sugHtml(c,r[1])+'</td></tr>'}).join('')+'</table></div>'+
- '<p><button class="pri" data-ck="luud">Lưu số thực tế</button> <button data-ck="xtdk">Tải file tồn đầu kỳ gợi ý (Excel)</button></p></div>';
+  return '<tr data-c="'+esc(c)+'" data-n="'+esc(nz(ten(c)))+'"><td style="text-align:left"><div style="width:48vw;max-width:340px;white-space:normal;word-break:break-word"><label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" data-cs="'+esc(c)+'"'+(offs()[c]?'':' checked')+(okq(x)?'':' disabled')+' title="Chọn để đưa vào file Excel"><b>'+esc(ten(c))+'</b></label><small style="display:block;color:'+(r[1]<0?'#c62828':'inherit')+'">Tồn: '+(V.cat[c]?sl(c,r[1]):V.num(r[1]))+'</small><small class="ck-p" style="display:block;color:#455a64">'+giaHtml(c,su)+'</small>'+(quyHtml(c)?'<small style="display:block;color:#37717f">'+quyHtml(c)+'</small>':'')+'<div class="ck-g ck-m" style="margin-top:3px">'+sugHtml(c,r[1])+'</div></div></td><td style="white-space:nowrap"><input inputmode="decimal" autocomplete="off" data-cq="'+esc(c)+'" value="'+esc(x.q||'')+'" style="width:58px"> '+us+'</td><td class="ck-g ck-d" style="text-align:left;min-width:230px">'+sugHtml(c,r[1])+'</td></tr>'}).join('')+'</table></div>'+
+ '<p><button class="pri" data-ck="luud">Lưu số thực tế</button> <button data-ck="xton" class="pri">Tải Excel tồn cuối (đã chọn)</button> <button data-ck="xtdk">Tải file tồn đầu kỳ gợi ý (Excel)</button></p></div>';
  return h}
 function nz(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase()}
 function posMap(){var m={},P=st().pos[cn];if(P)P.rows.forEach(function(r){m[r[0]]=r[1]});return m}
@@ -102,9 +104,20 @@ function luuDem(){var P=st().pos[cn];if(!P){log=['❌ Chưa có báo cáo tồn 
  if(!Object.keys(M).length){log=['❌ Chưa nhập số thực tế nào.'];return view()}
  var e=phieu('kk',cn,day,day,M,'Đếm tại app (cân tồn đầu kỳ)');e.snap=snap;e.posId=P.id;e.posDay=P.day;
  save(e,function(){log=['✅ Đã lưu số thực tế '+D.kho[cn].ten+': '+e.rows.length+' mã, ngày '+dm(day)];try{localStorage.removeItem(lsKey())}catch(x){}dr[cn]=null;view()})}
+function xuatTon(){var P=st().pos[cn];if(!P)return;
+ window.thLoadX(function(){var d=draft(),A=[],B=[],skip=0,ma=D.kho[cn].ma,wb=XLSX.utils.book_new();
+  P.rows.forEach(function(r){var c=r[0],x=d[c];if(!x||offs()[c]||!okq(x))return;
+   if(!V.cat[c]){skip++;return}var act=r4(base(c,x.u||K.item(c).u,pnum(x.q))),g=giaBase(c)||0,z=K.xrow([c,act],g,act);
+   A.push([c,ten(c),z.u,V.name(z.u),z.q,z.g]);B.push([c,ten(c),V.name(K.item(c).u),r[1],act,r4(act-r[1])])});
+  if(!A.length){log=['Chưa chọn mã nào đã nhập số thực tế để xuất.'];return view()}
+  function sh(n,R){var w=XLSX.utils.aoa_to_sheet(R);w['!cols']=R[0].map(function(){return {wch:22}});XLSX.utils.book_append_sheet(wb,w,n)}
+  sh('Dữ liệu dùng để import',[['Mã hàng hóa(*)','Tên hàng hoá','Mã đơn vị tính(*)','Tên đơn vị tính','Tồn cuối (số lượng)','Giá']].concat(A));
+  sh('Chi tiết',[['Mã','Tên','Đơn vị chuẩn','Tồn POS hiện tại','Tồn cuối thực tế','Chênh lệch']].concat(B));
+  log=['✅ Đã tạo file tồn cuối: '+A.length+' mã đã chọn'+(skip?', bỏ qua '+skip+' mã ngoài danh mục':'')];view();
+  window.thWriteXlsx(wb,'TON_CUOI_'+ma+'_'+day.replace(/-/g,'')+'.xlsx')},function(){})}
 function xuatTdk(){var P=st().pos[cn];if(!P){return}
  window.thLoadX(function(){var d=draft(),up=[],dn=[],skip=0,ma=D.kho[cn].ma,wb=XLSX.utils.book_new();
-  P.rows.forEach(function(r){var c=r[0],x=d[c];if(!x)return;var q=pnum(x.q||'');if(q==null||isNaN(q)||q<0)return;
+  P.rows.forEach(function(r){var c=r[0],x=d[c];if(!x||offs()[c])return;var q=pnum(x.q||'');if(q==null||isNaN(q)||q<0)return;
    if(!V.cat[c]){skip++;return}var df=r4(base(c,x.u||K.item(c).u,q)-r[1]);if(df>1e-4)up.push([c,df]);else if(df<-1e-4)dn.push([c,df])});
   function sh(n,A){var w=XLSX.utils.aoa_to_sheet(A);w['!cols']=A[0].map(function(){return {wch:22}});XLSX.utils.book_append_sheet(wb,w,n)}
   if(up.length)sh('Dữ liệu dùng để import',[['Mã hàng hóa(*)','Tên hàng hoá','Mã đơn vị tính(*)','Số lượng','Giá']].concat(up.map(function(o){var x=K.xrow([o[0],o[1]],K.gia(o[0])||0,o[1]);return [o[0],ten(o[0]),x.u,x.q,x.g]})));
@@ -123,12 +136,16 @@ function view(){if(tab!=='cankho')return;var s=st(),P=s.pos[cn],h='<div class="n
   h+=viewDem()}
  document.getElementById('m').innerHTML=h+'</div>'}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-ck]');if(!b)return;var a=b.dataset.ck;
- if(a==='tab'){tab='cankho';ve()}else if(a==='cn'){cn=+b.dataset.i;view()}else if(a==='luud')luuDem();else if(a==='xtdk')xuatTdk();else if(a==='hd0'){hDay='';view()}else if(a==='xp')xoaPos(b.dataset.id);else if(a==='xk')xoaKk(b.dataset.k)});
-function lamMoi(c){var tr=document.querySelector('#ck-t tr[data-c="'+c.replace(/"/g,'\\"')+'"]'),P=st().pos[cn];if(!tr||!P)return;var m=posMap();var pe=tr.querySelector('.ck-p'),dd=draft()[c];if(pe)pe.innerHTML=giaHtml(c,dd&&dd.u);[].forEach.call(tr.querySelectorAll('.ck-g'),function(x){x.innerHTML=sugHtml(c,m[c]||0)});var u=document.getElementById('ck-sum');if(u)u.innerHTML='<b>'+demSum(P)+'</b>';keep()}
+ if(a==='tab'){tab='cankho';ve()}else if(a==='cn'){cn=+b.dataset.i;view()}else if(a==='luud')luuDem();else if(a==='xtdk')xuatTdk();else if(a==='xton')xuatTon();else if(a==='csall'||a==='csnone')chonHet(a==='csall');else if(a==='hd0'){hDay='';view()}else if(a==='xp')xoaPos(b.dataset.id);else if(a==='xk')xoaKk(b.dataset.k)});
+function lamMoi(c){var tr=document.querySelector('#ck-t tr[data-c="'+c.replace(/"/g,'\\"')+'"]'),P=st().pos[cn];if(!tr||!P)return;var m=posMap();var pe=tr.querySelector('.ck-p'),dd=draft()[c],cb=tr.querySelector('[data-cs]');if(cb)cb.disabled=!okq(dd);if(pe)pe.innerHTML=giaHtml(c,dd&&dd.u);[].forEach.call(tr.querySelectorAll('.ck-g'),function(x){x.innerHTML=sugHtml(c,m[c]||0)});var u=document.getElementById('ck-sum');if(u)u.innerHTML='<b>'+demSum(P)+'</b>';keep()}
+function chonHet(v){var P=st().pos[cn];if(!P)return;var d=draft(),o=offs();P.rows.forEach(function(r){if(okq(d[r[0]]))o[r[0]]=!v});
+ [].forEach.call(document.querySelectorAll('#ck-t [data-cs]'),function(cb){if(!cb.disabled)cb.checked=!o[cb.dataset.cs]});resum()}
+function resum(){var P=st().pos[cn],u=document.getElementById('ck-sum');if(P&&u)u.innerHTML='<b>'+demSum(P)+'</b>'}
 document.addEventListener('input',function(e){var t=e.target;
  if(t.dataset&&t.dataset.cq!=null){var d=draft(),c=t.dataset.cq;d[c]=d[c]||{q:'',u:V.cat[c]?K.item(c).u:''};d[c].q=t.value;lamMoi(c)}
  else if(t.id==='ck-s'){sq=t.value;var k=nz(sq);[].forEach.call(document.querySelectorAll('#ck-t tr[data-n]'),function(r){r.style.display=!k||r.dataset.n.indexOf(k)>=0?'':'none'})}});
-document.addEventListener('change',function(e){var t=e.target;if(t.dataset&&t.dataset.cu!=null){var d=draft(),c=t.dataset.cu;d[c]=d[c]||{q:'',u:''};d[c].u=t.value;return lamMoi(c)}
+document.addEventListener('change',function(e){var t=e.target;if(t.dataset&&t.dataset.cs!=null){offs()[t.dataset.cs]=!t.checked;return resum()}
+ if(t.dataset&&t.dataset.cu!=null){var d=draft(),c=t.dataset.cu;d[c]=d[c]||{q:'',u:''};d[c].u=t.value;return lamMoi(c)}
  if(t.id==='ck-d3'){day=t.value||day;return}
  if(t.id==='ck-hd'){hDay=t.value;hOpen=true;return view()}
  if(t.id==='ck-f'&&t.files.length)nap(t.files);});

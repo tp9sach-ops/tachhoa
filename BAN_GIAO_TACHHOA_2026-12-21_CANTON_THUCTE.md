@@ -42,3 +42,9 @@ Có file báo cáo tồn kho POS (BAO_CAO_TON_KHO_HIEN_TAI, 2 sheet = 2 cửa h�
 
 ## Cập nhật 14:31: dòng "Quy đổi"
 - `docs/cankho.js` `quyHtml(c)`: dưới đơn giá có dòng "Quy đổi: 1 Chai = 1.000 ML · 1 Lít = 1.000 ML ..." lấy từ `V.units(c)` (đơn vị lớn hơn chuẩn: 1 <đv> = f <chuẩn>; đơn vị nhỏ hơn chuẩn: 1 <chuẩn> = 1/f <đv>, vd 1 Khay = 54 Viên). Dữ liệu quy đổi lấy từ danhmuc.js nên sai quy đổi thì sửa ở file quy đổi, không sửa ở đây.
+
+## Cập nhật 14:45: tải Excel tồn cuối, chọn từng mã
+- `docs/cankho.js`: mỗi hàng có ô tick (trước tên hàng, mặc định tick; mờ/không tick được khi chưa nhập số thực tế). Trên bảng có nút "Chọn tất cả đã đếm", "Bỏ chọn tất cả", "Tải Excel tồn cuối (đã chọn)" (cũng có nút ở cuối bảng). Dòng tổng hiện "đã chọn xuất file N mã". Trạng thái bỏ tick giữ trong biến `off[cn]` (mất khi tải lại trang).
+- `xuatTon()`: file `TON_CUOI_<mã kho>_<ngày>.xlsx`, sheet 1 "Dữ liệu dùng để import" (Mã, Tên, Mã đơn vị, Tên đơn vị, Tồn cuối (số lượng), Giá; đơn vị chẵn nhất qua `K.xrow`), sheet 2 "Chi tiết" (tồn POS hiện tại, tồn cuối thực tế, chênh lệch theo đơn vị chuẩn). Chỉ gồm mã đã nhập số thực tế và đang tick.
+- Nút "Tải file tồn đầu kỳ gợi ý" cũng chỉ lấy các mã đang tick.
+- Đã thử Chrome thật: bỏ tick 1 mã thì file thiếu mã đó; nút chọn/bỏ chọn tất cả cập nhật đúng.
