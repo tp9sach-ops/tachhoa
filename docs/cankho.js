@@ -77,11 +77,11 @@ function viewDem(){var s=st(),P=s.pos[cn];if(!P)return '';sq='';var d=draft(),o=
  var h='<div class="nc-cd"><h3>3. Nhập số thực tế · gợi ý tồn đầu kỳ</h3><p>Đi kiểm hàng thật rồi điền vào cột <b>Thực tế</b> (hết hàng ghi 0, chưa đếm để trống, có thể gõ 3+2). Cột cuối cho biết cần <b>nhập thêm bao nhiêu vào tồn đầu kỳ</b> để tồn trên phần mềm bán hàng bằng số thực tế (= thực tế − tồn hiện tại, vd tồn -2, thực tế 4 → nhập 6). Điền xong bấm Lưu, số đếm được giữ lại cho lần sau.</p>'+
  '<p><label>Ngày đếm <input type="date" id="ck-d3" value="'+day+'"></label> <input id="ck-s" placeholder="Tìm tên hàng" value="" style="width:160px"></p>'+
  (pk&&pk.snap&&P.id&&pk.posId&&pk.posId!==P.id?'<p class="warnx" style="color:#b26a00">Số đếm đã lưu ngày '+dm(pk.day)+' dựa trên báo cáo tồn khác báo cáo đang nạp. Gợi ý bên dưới tính theo báo cáo ĐANG NẠP, nên nạp báo cáo tồn xuất đúng lúc đếm.</p>':'')+
- '<p><b>Cửa hàng đang chọn: '+esc(o.ten)+'</b> (đổi cửa hàng ở nút phía trên)</p><p id="ck-sum"><b>'+demSum(P)+'</b></p><div class="tw"><table id="ck-t"><tr><th>Hàng</th><th>Thực tế</th></tr>'+
+ '<p><b>Cửa hàng đang chọn: '+esc(o.ten)+'</b> (đổi cửa hàng ở nút phía trên)</p><p id="ck-sum"><b>'+demSum(P)+'</b></p><div class="tw"><table id="ck-t"><tr><th>Hàng</th><th>Thực tế</th><th class="ck-d">Cần nhập tồn đầu kỳ</th></tr>'+
  P.rows.map(function(r){var c=r[0],x=d[c]||{},bu=V.cat[c]?K.item(c).u:'',us='',su=x.u||bu;
   if(V.cat[c]){var si=V.info(c),a=si.le.concat(si.chan);us=a.length>1?'<select data-cu="'+esc(c)+'" style="max-width:86px">'+a.map(function(y){return '<option value="'+y.u+'"'+(y.u===su?' selected':'')+'>'+esc(V.name(y.u))+'</option>'}).join('')+'</select>':'<small>'+esc(V.name(bu))+'</small>'}
   else us='<small>'+esc(r[4]||'')+'</small>';
-  return '<tr data-c="'+esc(c)+'" data-n="'+esc(nz(ten(c)))+'"><td style="text-align:left"><div style="width:48vw;max-width:340px;white-space:normal;word-break:break-word"><b>'+esc(ten(c))+'</b><small style="display:block;color:'+(r[1]<0?'#c62828':'inherit')+'">Tồn: '+(V.cat[c]?sl(c,r[1]):V.num(r[1]))+'</small><div class="ck-g" style="margin-top:3px">'+sugHtml(c,r[1])+'</div></div></td><td style="white-space:nowrap"><input inputmode="decimal" autocomplete="off" data-cq="'+esc(c)+'" value="'+esc(x.q||'')+'" style="width:58px"> '+us+'</td></tr>'}).join('')+'</table></div>'+
+  return '<tr data-c="'+esc(c)+'" data-n="'+esc(nz(ten(c)))+'"><td style="text-align:left"><div style="width:48vw;max-width:340px;white-space:normal;word-break:break-word"><b>'+esc(ten(c))+'</b><small style="display:block;color:'+(r[1]<0?'#c62828':'inherit')+'">Tồn: '+(V.cat[c]?sl(c,r[1]):V.num(r[1]))+'</small><div class="ck-g ck-m" style="margin-top:3px">'+sugHtml(c,r[1])+'</div></div></td><td style="white-space:nowrap"><input inputmode="decimal" autocomplete="off" data-cq="'+esc(c)+'" value="'+esc(x.q||'')+'" style="width:58px"> '+us+'</td><td class="ck-g ck-d" style="text-align:left;min-width:230px">'+sugHtml(c,r[1])+'</td></tr>'}).join('')+'</table></div>'+
  '<p><button class="pri" data-ck="luud">Lưu số thực tế</button> <button data-ck="xtdk">Tải file tồn đầu kỳ gợi ý (Excel)</button></p></div>';
  return h}
 function nz(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase()}
@@ -105,6 +105,7 @@ function xuatTdk(){var P=st().pos[cn];if(!P){return}
   window.thWriteXlsx(wb,'TON_DAU_KY_GOI_Y_'+ma+'_'+day.replace(/-/g,'')+'.xlsx')},function(){})}
 /* ---------- giao diện ---------- */
 /* ---------- giao diện ---------- */
+(function(){var s=document.createElement('style');s.textContent='.ck-d{display:none}@media(min-width:700px){.ck-d{display:table-cell}.ck-m{display:none}.ck-d b{font-size:16px}.ck-d small{font-size:12px}}';document.head.appendChild(s)})();
 function view(){if(tab!=='cankho')return;var s=st(),P=s.pos[cn],h='<div class="nc"><div class="nc-cd"><h3>1. Nạp báo cáo tồn kho</h3><p>Chọn file <b>BAO_CAO_TON_KHO_HIEN_TAI</b> (xuất từ phần mềm bán hàng, mỗi cửa hàng một sheet). Nạp xong có thể xóa trong phần Lịch sử bên dưới.</p><input type="file" accept=".xlsx,.xls" id="ck-f">';
  h+=log.map(function(t){return '<p>'+esc(t)+'</p>'}).join('')+'</div>'+lichSu()+'<div class="nc-cd"><h3>2. Tồn kho hiện tại</h3>'+D.kho.map(function(k){return '<button data-ck="cn" data-i="'+k.cn+'" class="'+(k.cn===cn?'pri':'')+'">'+esc(k.ten)+'</button> '}).join('');
  if(!P)h+=tongHtml()+'<p>Chưa có báo cáo tồn kho của cửa hàng này.</p></div>';
@@ -114,7 +115,7 @@ function view(){if(tab!=='cankho')return;var s=st(),P=s.pos[cn],h='<div class="n
  document.getElementById('m').innerHTML=h+'</div>'}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-ck]');if(!b)return;var a=b.dataset.ck;
  if(a==='tab'){tab='cankho';ve()}else if(a==='cn'){cn=+b.dataset.i;view()}else if(a==='luud')luuDem();else if(a==='xtdk')xuatTdk();else if(a==='xp')xoaPos(b.dataset.id);else if(a==='xk')xoaKk(b.dataset.k)});
-function lamMoi(c){var tr=document.querySelector('#ck-t tr[data-c="'+c.replace(/"/g,'\\"')+'"]'),P=st().pos[cn];if(!tr||!P)return;var m=posMap();tr.querySelector('.ck-g').innerHTML=sugHtml(c,m[c]||0);var u=document.getElementById('ck-sum');if(u)u.innerHTML='<b>'+demSum(P)+'</b>';keep()}
+function lamMoi(c){var tr=document.querySelector('#ck-t tr[data-c="'+c.replace(/"/g,'\\"')+'"]'),P=st().pos[cn];if(!tr||!P)return;var m=posMap();[].forEach.call(tr.querySelectorAll('.ck-g'),function(x){x.innerHTML=sugHtml(c,m[c]||0)});var u=document.getElementById('ck-sum');if(u)u.innerHTML='<b>'+demSum(P)+'</b>';keep()}
 document.addEventListener('input',function(e){var t=e.target;
  if(t.dataset&&t.dataset.cq!=null){var d=draft(),c=t.dataset.cq;d[c]=d[c]||{q:'',u:V.cat[c]?K.item(c).u:''};d[c].q=t.value;lamMoi(c)}
  else if(t.id==='ck-s'){sq=t.value;var k=nz(sq);[].forEach.call(document.querySelectorAll('#ck-t tr[data-n]'),function(r){r.style.display=!k||r.dataset.n.indexOf(k)>=0?'':'none'})}});
