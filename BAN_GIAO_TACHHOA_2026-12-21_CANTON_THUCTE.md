@@ -24,3 +24,9 @@ Có file báo cáo tồn kho POS (BAO_CAO_TON_KHO_HIEN_TAI, 2 sheet = 2 cửa h�
 - Số gợi ý tính theo báo cáo đang nạp: nên xuất báo cáo tồn đúng lúc đếm rồi nạp (nếu nạp báo cáo khác sau khi lưu số đếm sẽ có cảnh báo).
 - Giá trị tiền trong "Tổng tồn kho" chỉ có với báo cáo nạp sau bản này (báo cáo cũ không có tiền).
 - Dòng "Chưa có tồn đầu kỳ" (đỏ) ở mục 2 là của luồng cũ (tồn đầu kỳ trong app), không liên quan file gợi ý.
+
+## Cập nhật chiều 21/12/2026: bỏ hết cách cân kho cũ + lịch sử có xóa
+- `docs/cankho.js` viết lại gọn: tab Cân kho chỉ còn 4 phần: 1 Nạp báo cáo tồn kho (chỉ nhận file BÁO CÁO TỒN KHO HIỆN TẠI, 1 file 2 sheet), Lịch sử, 2 Tồn hiện tại (tổng + bảng gập), 3 Nhập số thực tế · gợi ý tồn đầu kỳ.
+- ĐÃ BỎ: nạp phiếu nhập mua / tồn đầu kỳ / xuất bán GOOD_ISSUE / công thức / phiếu đếm trong tab này; file nhập mua về 0, tồn đầu kỳ về 0, phiếu đếm, file cân theo số đếm; phân tích lệch/âm cũ; nút "Sang dự kiến đặt hàng". Dữ liệu cũ (`ckn`, `ctp`, `gi` tên "Cân kho") còn trong nhật ký nhưng không còn code nào dùng. Đặt hàng ngày mai (`datmai.js`) có nạp số bán riêng, không ảnh hưởng.
+- Lịch sử (phần giữa tab): danh sách báo cáo tồn đã nạp (cửa hàng, số mã, tên file, người nạp, giờ, nhãn "đang dùng") và danh sách số thực tế đã lưu; mỗi dòng có nút Xóa (hỏi xác nhận). Xóa báo cáo = sự kiện `xpos` {cn, day, ref=id}; nếu còn báo cáo nạp trước đó thì app dùng lại. Xóa số thực tế = `xpk` {k}. Api.gs đã chặn đúng quyền cho `xpos`/`xpk` (cần quyền `kt` với nhân viên), không phải sửa.
+- Đã thử Chrome thật với API giả: nạp, lưu số đếm, xóa số đếm, xóa báo cáo đều đúng; cửa hàng không còn báo cáo thì hiện "chưa nạp".
