@@ -17,3 +17,5 @@ new MutationObserver(dan).observe(M,{childList:true,subtree:true});dan();
 (function(){['cankho.js','cankho2.js','cankho3.js'].forEach(function(f){var s=document.createElement('script');s.src=f+'?_='+Date.now();s.async=false;document.body.appendChild(s)})})();
 /* Cân kho: ô "Thực tế" đủ rộng để thấy hết số; điện thoại thì ô đơn vị xuống dòng */
 (function(){var s=document.createElement('style');s.textContent='#ck-t input[data-cq]{width:150px!important}@media(max-width:699px){#ck-t input[data-cq]{display:block;width:112px!important;margin-bottom:4px}}';document.head.appendChild(s)})();
+/* Nạp mục Tồn kho (Tổng quan) và Bán */
+(function(){['banhang_data.js','banhang.js'].forEach(function(f){var s=document.createElement('script');s.src=f+'?_='+Date.now();s.async=false;document.body.appendChild(s)})})();
