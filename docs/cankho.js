@@ -103,12 +103,12 @@ function viewDem(){var s=st(),P=s.pos[cn];if(!P)return '';var d=draft(),o=D.kho[
  var h='<div class="nc-cd"><h3>3. Nhập số thực tế · gợi ý tồn đầu kỳ</h3><p>Đi kiểm hàng thật rồi điền vào cột <b>Thực tế</b> (hết hàng ghi 0, chưa đếm để trống, có thể gõ 3+2). Cột cuối cho biết cần <b>nhập thêm bao nhiêu vào tồn đầu kỳ</b> để tồn trên phần mềm bán hàng bằng số thực tế (= thực tế − tồn hiện tại, vd tồn -2, thực tế 4 → nhập 6). Điền xong bấm Lưu, số đếm được giữ lại cho lần sau.</p>'+
  '<p><label>Ngày đếm <input type="date" id="ck-d3" value="'+day+'"></label> <input id="ck-s" placeholder="Tìm tên hàng" value="'+esc(sq)+'" style="width:160px"></p>'+
  (pk&&pk.snap&&P.id&&pk.posId&&pk.posId!==P.id?'<p class="warnx" style="color:#b26a00">Số đếm đã lưu ngày '+dm(pk.day)+' dựa trên báo cáo tồn khác báo cáo đang nạp. Gợi ý bên dưới tính theo báo cáo ĐANG NẠP, nên nạp báo cáo tồn xuất đúng lúc đếm.</p>':'')+
- '<p><b>Cửa hàng đang chọn: '+esc(o.ten)+'</b> (đổi cửa hàng ở nút phía trên)</p>'+(s.moi[cn]!==P?'<p style="color:#b26a00"><b>Đang dùng file cũ</b> nạp lúc '+esc(gio(P))+'. <button data-ck="chon" data-id="'+esc(s.moi[cn].id)+'">Về file mới nhất</button></p>':'')+'<p id="ck-sum"><b>'+demSum(P)+'</b></p><p><button data-ck="csall">Chọn tất cả đã đếm</button> <button data-ck="csnone">Bỏ chọn tất cả</button> <button class="pri" data-ck="xton">Tải Excel tồn cuối (đã chọn)</button></p><div class="tw"><table id="ck-t"><tr><th>Hàng</th><th>Thực tế</th><th class="ck-d">Cần nhập tồn đầu kỳ</th></tr>'+
+ '<p><b>Cửa hàng đang chọn: '+esc(o.ten)+'</b> (đổi cửa hàng ở nút phía trên)</p>'+(s.moi[cn]!==P?'<p style="color:#b26a00"><b>Đang dùng file cũ</b> nạp lúc '+esc(gio(P))+'. <button data-ck="chon" data-id="'+esc(s.moi[cn].id)+'">Về file mới nhất</button></p>':'')+'<p id="ck-sum"><b>'+demSum(P)+'</b></p><p><button data-ck="csall">Chọn tất cả đã đếm</button> <button data-ck="csnone">Bỏ chọn tất cả</button> <button class="pri" data-ck="xtdk">Tải file nhập iPOS (tồn đầu kỳ)</button> <button data-ck="xton">Tải Excel tồn cuối (đã chọn)</button></p><div class="tw"><table id="ck-t"><tr><th>Hàng</th><th>Thực tế</th><th class="ck-d">Cần nhập tồn đầu kỳ</th></tr>'+
  P.rows.map(function(r){var c=r[0],x=d[c]||{},bu=V.cat[c]?K.item(c).u:'',us='',su=x.u||bu;
   if(V.cat[c]){var si=V.info(c),a=si.le.concat(si.chan);us=a.length>1?'<select data-cu="'+esc(c)+'" style="max-width:86px">'+a.map(function(y){return '<option value="'+y.u+'"'+(y.u===su?' selected':'')+'>'+esc(V.name(y.u))+'</option>'}).join('')+'</select>':'<small>'+esc(V.name(bu))+'</small>'}
   else us='<small>'+esc(r[4]||'')+'</small>';
   return '<tr data-c="'+esc(c)+'" data-n="'+esc(nz(ten(c)))+'"><td style="text-align:left"><div style="width:48vw;max-width:340px;white-space:normal;word-break:break-word"><label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" data-cs="'+esc(c)+'"'+(offs()[c]?'':' checked')+(okq(x)?'':' disabled')+' title="Chọn để đưa vào file Excel"><b>'+esc(ten(c))+'</b></label><small style="display:block;color:'+(r[1]<0?'#c62828':'inherit')+'">Tồn: '+(V.cat[c]?sl(c,r[1]):V.num(r[1]))+'</small><small class="ck-p" style="display:block;color:#455a64">'+giaHtml(c,su)+'</small>'+(quyHtml(c)?'<small style="display:block;color:#37717f">'+quyHtml(c)+'</small>':'')+'<div class="ck-g ck-m" style="margin-top:3px">'+sugHtml(c,r[1])+'</div></div></td><td style="white-space:nowrap"><input inputmode="decimal" autocomplete="off" data-cq="'+esc(c)+'" value="'+esc(x.q||'')+'" style="width:58px"> '+us+'</td><td class="ck-g ck-d" style="text-align:left;min-width:230px">'+sugHtml(c,r[1])+'</td></tr>'}).join('')+'</table></div>'+
- '<p><button class="pri" data-ck="luud">Lưu số thực tế</button> <button data-ck="xton" class="pri">Tải Excel tồn cuối (đã chọn)</button> <button data-ck="xtdk">Tải file tồn đầu kỳ gợi ý (Excel)</button></p></div>';
+ '<p><button class="pri" data-ck="luud">Lưu số thực tế</button> <button data-ck="xtdk" class="pri">Tải file nhập iPOS (tồn đầu kỳ)</button> <button data-ck="xton">Tải Excel tồn cuối (đã chọn)</button></p></div>';
  return h}
 function nz(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase()}
 function posMap(){var m={},P=st().pos[cn];if(P)P.rows.forEach(function(r){m[r[0]]=r[1]});return m}
@@ -132,16 +132,28 @@ function xuatTon(){var P=st().pos[cn];if(!P)return;
   sh('Chi tiết',[['Mã','Tên','Đơn vị chuẩn','Tồn POS hiện tại','Tồn cuối thực tế','Chênh lệch']].concat(B));
   log=['✅ Đã tạo file tồn cuối: '+A.length+' mã đã chọn'+(skip?', bỏ qua '+skip+' mã ngoài danh mục':'')];view();
   window.thWriteXlsx(wb,'TON_CUOI_'+ma+'_'+day.replace(/-/g,'')+'.xlsx')},function(){})}
+/* File nhập tồn đầu kỳ vào iPOS, đúng mẫu MAU_NHAP_TON_DAU_KY: số lượng = "Cần nhập tồn đầu kỳ" (thực tế − tồn POS, chỉ mã > 0),
+   đơn vị = đơn vị chuẩn của mã, đơn giá trên đúng đơn vị đó (bảng giá nhập, thiếu thì lấy giá trị ÷ số lượng trong báo cáo tồn). */
 function xuatTdk(){var P=st().pos[cn];if(!P){return}
- window.thLoadX(function(){var d=draft(),up=[],dn=[],skip=0,ma=D.kho[cn].ma,wb=XLSX.utils.book_new();
-  P.rows.forEach(function(r){var c=r[0],x=d[c];if(!x||offs()[c])return;var q=pnum(x.q||'');if(q==null||isNaN(q)||q<0)return;
-   if(!V.cat[c]){skip++;return}var df=r4(base(c,x.u||K.item(c).u,q)-r[1]);if(df>1e-4)up.push([c,df]);else if(df<-1e-4)dn.push([c,df])});
-  function sh(n,A){var w=XLSX.utils.aoa_to_sheet(A);w['!cols']=A[0].map(function(){return {wch:22}});XLSX.utils.book_append_sheet(wb,w,n)}
-  if(up.length)sh('Dữ liệu dùng để import',[['Mã hàng hóa(*)','Tên hàng hoá','Mã đơn vị tính(*)','Số lượng','Giá']].concat(up.map(function(o){var x=K.xrow([o[0],o[1]],K.gia(o[0])||0,o[1]);return [o[0],ten(o[0]),x.u,x.q,x.g]})));
-  if(dn.length)sh('Can giam (POS cao hon thuc te)',[['Mã','Tên','Đơn vị','Số cần giảm']].concat(dn.map(function(o){return [o[0],ten(o[0]),V.name(K.item(o[0]).u),-o[1]]})));
-  if(!up.length&&!dn.length){log=['Chưa có mã nào lệch (hoặc chưa nhập số thực tế), không có gì để xuất.'];return view()}
-  log=['✅ Đã tạo file tồn đầu kỳ gợi ý: '+up.length+' mã cần nhập thêm'+(dn.length?', '+dn.length+' mã POS cao hơn thực tế (sheet riêng, cần giảm)':'')+(skip?', bỏ qua '+skip+' mã ngoài danh mục':'')];view();
-  window.thWriteXlsx(wb,'TON_DAU_KY_GOI_Y_'+ma+'_'+day.replace(/-/g,'')+'.xlsx')},function(){})}
+ window.thLoadExcelJS(function(){var d=draft(),up=[],giam=[],thieu=[],skip=0,ma=D.kho[cn].ma;
+  P.rows.forEach(function(r){var c=r[0],x=d[c];if(!x||offs()[c]||!okq(x))return;
+   if(!V.cat[c]){skip++;return}var df=r4(base(c,x.u||K.item(c).u,pnum(x.q))-r[1]);
+   if(df<-1e-4){giam.push(ten(c));return}if(!(df>1e-4))return;
+   var g=giaBase(c);if(g==null)thieu.push(ten(c));up.push([c,ten(c),K.item(c).u,df,g==null?0:Math.round(g*1e4)/1e4])});
+  if(!up.length)return hoi('Không có mã nào cần nhập tồn đầu kỳ (chưa nhập số thực tế, chưa chọn, hoặc POS không thấp hơn thực tế).',null,function(){});
+  var wb=new ExcelJS.Workbook(),H=['Mã hàng hóa(*)','Tên hàng hoá','Mã đơn vị tính(*)','Số lượng','Giá'];
+  function sh(n,R,w){var s=wb.addWorksheet(n);R.forEach(function(x){s.addRow(x)});s.getColumn(1).width=w;
+   s.getRow(1).eachCell(function(o){o.font={bold:true};o.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE6E6E6'}}})}
+  sh('Dữ liệu dùng để import',[H].concat(up),22);
+  sh('Dữ liệu mẫu',[H,['AAA','Hàng hoá A','THUNG',10,10000]],20.83);
+  sh('Danh sách hàng hoá',[['Mã hàng hóa','Tên hàng hoá','Mã đơn vị tính','Tên đơn vị tính']].concat(D.items.filter(function(r){return r[6]!==0&&(r[4]==='NVL'||r[4]==='CCDC')}).map(function(r){return [r[0],r[1],r[2],V.name(r[2])]})),20.83);
+  wb.xlsx.writeBuffer().then(function(buf){
+   window.thSave(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'NHAP_TON_DAU_KY_'+ma+'_'+day.replace(/-/g,'')+'.xlsx');
+   var t='Đã tạo file nhập iPOS cho '+D.kho[cn].ten+': '+up.length+' mã.'+
+    (thieu.length?' CHƯA CÓ ĐƠN GIÁ (đang để 0, điền tay trước khi nhập): '+thieu.join(', ')+'.':'')+
+    (giam.length?' Không đưa vào file '+giam.length+' mã vì POS cao hơn thực tế (cần giảm): '+giam.join(', ')+'.':'')+
+    (skip?' Bỏ qua '+skip+' mã ngoài danh mục.':'');
+   log=['✅ '+t];view();hoi(t,null,function(){})}).catch(function(x){hoi('Không tạo được file: '+x.message,null,function(){})})})}
 /* ---------- giao diện ---------- */
 /* ---------- giao diện ---------- */
 (function(){var s=document.createElement('style');s.textContent='.ck-d{display:none}@media(min-width:700px){.ck-d{display:table-cell}.ck-m{display:none}.ck-d b{font-size:16px}.ck-d small{font-size:12px}}';document.head.appendChild(s)})();

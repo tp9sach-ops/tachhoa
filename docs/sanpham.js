@@ -7,6 +7,8 @@ var D=window.KK_DATA;if(!D)return;
 var NGUNG=[['3DQTT3M8X6BA'],['CCDCNAPUAYNHAM']],CUR={};
 function find(c){var i,L=[D.items,D.extra];for(var k=0;k<2;k++)for(i=0;i<L[k].length;i++)if(L[k][i][0]===c)return L[k][i];return null}
 NGUNG.forEach(function(x){var r=find(x[0]);if(r)r[6]=0});
+/* mã mới trong phần mềm bán hàng */
+if(!find('4XA7A3GND6BR'))D.items.push(['4XA7A3GND6BR','Nước đá','GR','Gram','NVL','Đường - Đá']);
 function apply(rows){rows.forEach(function(a){var r=find(a[0]);
  if(!r){r=[a[0]];(a[3]==='DD'?D.extra:D.items).push(r)}
  r[1]=a[1];r[2]=a[2];r[3]=D.donvi[a[2]]||a[2];r[4]=a[3];r[5]=a[4];r[6]=a[5]?1:0;CUR[a[0]]=a})}
