@@ -67,13 +67,16 @@ function tongHtml(){var s=st(),A=0,Z=0,M=0,h='<div class="nc-cd" style="margin:0
   var v=0,pos=0,neg=0;P.rows.forEach(function(r){v+=r[2]||0;if(r[1]>1e-6)pos++;else if(r[1]<-1e-6)neg++});A+=P.rows.length;Z+=neg;M+=v;
   h+='<small style="display:block">'+esc(k.ten)+': '+P.rows.length+' mã · còn hàng '+pos+' · <span style="color:#c62828">âm '+neg+'</span> · giá trị '+money(v)+' đ (file ngày '+dm(P.day)+')</small>'});
  return h+'<small style="display:block"><b>Cộng 2 cửa hàng: '+A+' dòng · '+Z+' dòng âm · giá trị '+money(M)+' đ</b></small></div>'}
+function giaBase(c){var g=K.gia(c);if(g!=null&&g>0)return g;var P=st().pos[cn],r=P&&P.rows.filter(function(x){return x[0]===c})[0];return r&&r[1]>0&&r[2]>0?r[2]/r[1]:null}
+function dgia(n){return (Math.round(n*100)/100).toLocaleString('vi-VN',{maximumFractionDigits:2})}
+function giaHtml(c,u){var g=giaBase(c);if(g==null||!V.cat[c])return 'Đơn giá: chưa có';u=u||K.item(c).u;return 'Đơn giá: <b>'+dgia(g*V.toBase(c,u,1))+' đ</b>/'+esc(V.name(u))}
 function sugHtml(c,pos){var d=draft()[c]||{},q=pnum(d.q||'');
  if(q==null)return '<span style="color:#78909c">chưa đếm</span>';
  if(isNaN(q)||q<0)return '<b style="color:#c62828">số không hợp lệ</b>';
  var u=d.u||(V.cat[c]?K.item(c).u:''),act=V.cat[c]?base(c,u,q):q,df=r4(act-pos),show=function(x){return V.cat[c]?V.both(c,Math.abs(x)):V.num(Math.abs(x))};
  if(Math.abs(df)<=1e-4)return '<b style="color:#1b7f3b">✓ khớp</b>';
- if(df>0)return '<b style="color:#1b7f3b">Nhập + '+show(df)+'</b><small style="display:block">vào tồn đầu kỳ</small>';
- return '<b style="color:#b26a00">Giảm '+show(df)+'</b><small style="display:block">POS đang cao hơn thực tế</small>'}
+ if(df>0)var gb=giaBase(c),tt=gb!=null?' · ≈ '+money(df*gb)+' đ':'';return '<b style="color:#1b7f3b">Nhập + '+show(df)+'</b><small style="display:block">vào tồn đầu kỳ'+tt+'</small>';
+ var gb2=giaBase(c),tt2=gb2!=null?' · ≈ '+money(-df*gb2)+' đ':'';return '<b style="color:#b26a00">Giảm '+show(df)+'</b><small style="display:block">POS đang cao hơn thực tế'+tt2+'</small>'}
 function demCount(P){var n=0,l=0,d=draft();P.rows.forEach(function(r){var x=d[r[0]];if(!x)return;var q=pnum(x.q||'');if(q==null||isNaN(q))return;n++;
  var a=V.cat[r[0]]?base(r[0],x.u||K.item(r[0]).u,q):q;if(Math.abs(a-r[1])>1e-4)l++});return {n:n,l:l}}
 function demSum(P){var c=demCount(P);return 'Đã nhập số thực tế '+c.n+'/'+P.rows.length+' mã · '+c.l+' mã cần chỉnh tồn đầu kỳ'}
@@ -85,7 +88,7 @@ function viewDem(){var s=st(),P=s.pos[cn];if(!P)return '';sq='';var d=draft(),o=
  P.rows.map(function(r){var c=r[0],x=d[c]||{},bu=V.cat[c]?K.item(c).u:'',us='',su=x.u||bu;
   if(V.cat[c]){var si=V.info(c),a=si.le.concat(si.chan);us=a.length>1?'<select data-cu="'+esc(c)+'" style="max-width:86px">'+a.map(function(y){return '<option value="'+y.u+'"'+(y.u===su?' selected':'')+'>'+esc(V.name(y.u))+'</option>'}).join('')+'</select>':'<small>'+esc(V.name(bu))+'</small>'}
   else us='<small>'+esc(r[4]||'')+'</small>';
-  return '<tr data-c="'+esc(c)+'" data-n="'+esc(nz(ten(c)))+'"><td style="text-align:left"><div style="width:48vw;max-width:340px;white-space:normal;word-break:break-word"><b>'+esc(ten(c))+'</b><small style="display:block;color:'+(r[1]<0?'#c62828':'inherit')+'">Tồn: '+(V.cat[c]?sl(c,r[1]):V.num(r[1]))+'</small><div class="ck-g ck-m" style="margin-top:3px">'+sugHtml(c,r[1])+'</div></div></td><td style="white-space:nowrap"><input inputmode="decimal" autocomplete="off" data-cq="'+esc(c)+'" value="'+esc(x.q||'')+'" style="width:58px"> '+us+'</td><td class="ck-g ck-d" style="text-align:left;min-width:230px">'+sugHtml(c,r[1])+'</td></tr>'}).join('')+'</table></div>'+
+  return '<tr data-c="'+esc(c)+'" data-n="'+esc(nz(ten(c)))+'"><td style="text-align:left"><div style="width:48vw;max-width:340px;white-space:normal;word-break:break-word"><b>'+esc(ten(c))+'</b><small style="display:block;color:'+(r[1]<0?'#c62828':'inherit')+'">Tồn: '+(V.cat[c]?sl(c,r[1]):V.num(r[1]))+'</small><small class="ck-p" style="display:block;color:#455a64">'+giaHtml(c,su)+'</small><div class="ck-g ck-m" style="margin-top:3px">'+sugHtml(c,r[1])+'</div></div></td><td style="white-space:nowrap"><input inputmode="decimal" autocomplete="off" data-cq="'+esc(c)+'" value="'+esc(x.q||'')+'" style="width:58px"> '+us+'</td><td class="ck-g ck-d" style="text-align:left;min-width:230px">'+sugHtml(c,r[1])+'</td></tr>'}).join('')+'</table></div>'+
  '<p><button class="pri" data-ck="luud">Lưu số thực tế</button> <button data-ck="xtdk">Tải file tồn đầu kỳ gợi ý (Excel)</button></p></div>';
  return h}
 function nz(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase()}
@@ -119,7 +122,7 @@ function view(){if(tab!=='cankho')return;var s=st(),P=s.pos[cn],h='<div class="n
  document.getElementById('m').innerHTML=h+'</div>'}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-ck]');if(!b)return;var a=b.dataset.ck;
  if(a==='tab'){tab='cankho';ve()}else if(a==='cn'){cn=+b.dataset.i;view()}else if(a==='luud')luuDem();else if(a==='xtdk')xuatTdk();else if(a==='hd0'){hDay='';view()}else if(a==='xp')xoaPos(b.dataset.id);else if(a==='xk')xoaKk(b.dataset.k)});
-function lamMoi(c){var tr=document.querySelector('#ck-t tr[data-c="'+c.replace(/"/g,'\\"')+'"]'),P=st().pos[cn];if(!tr||!P)return;var m=posMap();[].forEach.call(tr.querySelectorAll('.ck-g'),function(x){x.innerHTML=sugHtml(c,m[c]||0)});var u=document.getElementById('ck-sum');if(u)u.innerHTML='<b>'+demSum(P)+'</b>';keep()}
+function lamMoi(c){var tr=document.querySelector('#ck-t tr[data-c="'+c.replace(/"/g,'\\"')+'"]'),P=st().pos[cn];if(!tr||!P)return;var m=posMap();var pe=tr.querySelector('.ck-p'),dd=draft()[c];if(pe)pe.innerHTML=giaHtml(c,dd&&dd.u);[].forEach.call(tr.querySelectorAll('.ck-g'),function(x){x.innerHTML=sugHtml(c,m[c]||0)});var u=document.getElementById('ck-sum');if(u)u.innerHTML='<b>'+demSum(P)+'</b>';keep()}
 document.addEventListener('input',function(e){var t=e.target;
  if(t.dataset&&t.dataset.cq!=null){var d=draft(),c=t.dataset.cq;d[c]=d[c]||{q:'',u:V.cat[c]?K.item(c).u:''};d[c].q=t.value;lamMoi(c)}
  else if(t.id==='ck-s'){sq=t.value;var k=nz(sq);[].forEach.call(document.querySelectorAll('#ck-t tr[data-n]'),function(r){r.style.display=!k||r.dataset.n.indexOf(k)>=0?'':'none'})}});

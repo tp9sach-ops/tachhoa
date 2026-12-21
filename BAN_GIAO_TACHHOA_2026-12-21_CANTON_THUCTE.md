@@ -36,3 +36,6 @@ Có file báo cáo tồn kho POS (BAO_CAO_TON_KHO_HIEN_TAI, 2 sheet = 2 cửa h�
 
 ## Cập nhật 14:12: lịch sử gập + tìm theo ngày
 - `docs/cankho.js` `lichSu()`: lịch sử là `<details id="ck-ls">` mặc định ĐÓNG (tiêu đề ghi số bản nạp · số bản đếm), bấm mũi tên mới sổ ra. Bên trong có ô "Tìm theo ngày" (`ck-hd`, lọc theo `e.day`, nút "Xem tất cả") và các dòng nhỏ gọn (font 12,5px: cửa hàng · số mã · giờ · người · đang dùng, tên file một dòng cắt bớt, nút Xóa nhỏ). Trạng thái mở/đóng giữ trong biến `hOpen` (không bị đóng lại khi app vẽ lại).
+
+## Cập nhật 14:15: đơn giá theo đơn vị tính
+- `docs/cankho.js`: dưới tên hàng có dòng "Đơn giá: X đ/<đơn vị đang chọn>", tự đổi khi đổi ô đơn vị (giá đơn vị chuẩn x hệ số `V.toBase(c,u,1)`; vd mứt dâu 98,39 đ/ML = 98.390 đ/Chai). Nguồn giá: `K.gia(c)` (bảng giá nhập `bangianhap.js`), nếu không có thì lấy tổng tiền / số lượng của báo cáo POS (chỉ khi tồn > 0), không có nữa thì ghi "chưa có". Cột gợi ý thêm "≈ thành tiền đ" (số cần nhập x giá) (`giaBase`, `giaHtml`, `dgia`). File Excel xuất vẫn dùng đúng giá theo đơn vị chẵn (`K.xrow`).
