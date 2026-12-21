@@ -12,3 +12,6 @@ function dan(){[].forEach.call(M.querySelectorAll('.kr[data-r] .kn'),function(n)
  var s=document.createElement('small');s.className='kqd';s.textContent=t;n.insertBefore(s,n.querySelector('.keq'))})}
 new MutationObserver(dan).observe(M,{childList:true,subtree:true});dan();
 })();
+
+/* Nạp mục Cân kho */
+(function(){var s=document.createElement('script');s.src='cankho.js?_='+Date.now();document.body.appendChild(s)})();
