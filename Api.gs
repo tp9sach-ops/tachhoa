@@ -42,7 +42,7 @@ function KHO_tai(t){
 }
 function KHO_ghi(t,e){
   var u=user_(t),nv=u.VaiTro==='nhanvien';
-  if(nv&&['dm','ct','ton','gia'].indexOf(e.t)>=0)throw new Error('Chỉ quản lý được nạp file hoặc sửa giá');
+  if(nv&&['dm','ct','ton','gia','sp'].indexOf(e.t)>=0)throw new Error('Chỉ quản lý được nạp file hoặc sửa giá');
   if(['gv','xgv','dgv'].indexOf(e.t)>=0){
     if(u.VaiTro==='nhanvien')throw new Error('Chỉ admin hoặc quản lý được giao và duyệt phiếu kiểm');
     if(e.t==='gv'){

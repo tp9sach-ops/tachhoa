@@ -150,7 +150,7 @@ function vList(l){var i=cn(),L=dsOf(l,i),h='<div class="cd"><div class="kr2"><di
 function xemDoc(d,box){box.hidden=!box.hidden;if(box.hidden)return;
  box.innerHTML='<div class="kts"><table><tr><th>Hàng</th><th>Số lượng</th><th>Chi tiết nhập</th>'+(d.loai!=='kk'?'<th>Đơn giá</th><th>Thành tiền</th>':'')+'</tr>'+d.cur.rows.map(function(r){var it=item(r[0]);return '<tr><td><b>'+esc(it.n)+'</b><small>'+esc(it.g)+'</small></td><td>'+(r[2]==null&&r[3]?fn(r[3])+' '+un(r[4])+'<small>≈ '+allEq(r[0],r[1],r[4])+'</small>':fn(r[1])+' '+un(it.u)+(allEq(r[0],r[1],it.u)?'<small>≈ '+allEq(r[0],r[1],it.u)+'</small>':''))+'</td><td>'+(r[3]&&r[2]!=null?fn(r[2]||0)+' '+un(it.u)+' + '+fn(r[3])+' '+un(r[4]):'')+'</td>'+(d.loai!=='kk'?(function(){var g=gOf(r);return '<td>'+(g!=null?fn(g,2)+' đ/'+un(it.u)+(r[5]==null?'<small>theo bảng giá</small>':''):'')+'</td><td>'+(g!=null?fn(r[1]*g,0)+' đ':'')+'</td>'})():'')+'</tr>'}).join('')+(d.loai!=='kk'?(function(){var t=0;d.cur.rows.forEach(function(r){var g=gOf(r);if(g!=null)t+=r[1]*g});return '<tr><td colspan="4"><b>Tổng tiền</b></td><td><b>'+fn(t,0)+' đ</b></td></tr>'})():'')+'</table></div>'}
 /* ---------- soạn phiếu ---------- */
-function allItems(){if(ED&&ED.allow)return ED.allow.slice();var a=D.items.concat(D.extra).map(function(r){return r[0]});(ED.cs||[]).forEach(function(c){if(a.indexOf(c[0])<0)a.push(c[0])});return a}
+function allItems(){if(ED&&ED.allow)return ED.allow.slice();var a=D.items.concat(D.extra).filter(function(r){return r[6]!==0||!!(ED&&ED.rows&&ED.rows[r[0]])}).map(function(r){return r[0]});(ED.cs||[]).forEach(function(c){if(a.indexOf(c[0])<0)a.push(c[0])});return a}
 function newRow(c){var it=item(c);return {c:c,a:null,b:null,ub:it.subs.length?it.subs[0].u:'',g:null,gt:null,gs:null,gm:0,sel:0,bad:{}}}
 /* Đơn giá: gt = số hiển thị theo đơn vị đang chọn; gs = giá trên đơn vị chuẩn (đã gõ tay, gm=1); gm=0 thì tự lấy từ bảng giá nhập.
    Lưu và xuất Excel luôn dùng giá trên đơn vị chuẩn (gStd). */
@@ -384,7 +384,7 @@ var NVL=[];
 function gvDlg(g){google.script.run.withSuccessHandler(function(r){NVL=r.map(function(x){return {u:x[0],role:x[1],hang:x[3]?x[3].split('|'):[]}});gvForm(g)}).withFailureHandler(loi).dsNV(code)}
 function gvForm(g){var day=g?g.day:$('ngay').value,ST={k:g?g.k:'GV'+uid().slice(2),cn:g?g.cn:cn(),day:day,han:g?g.han:day+'T22:00',note:g?g.note||'':'',asg:{},view:'main',who:'',q:''};
  if(g)g.asg.forEach(function(a){ST.asg[a.u]=a.c.slice()});
- var ALL=D.items.concat(D.extra).map(function(r){return r[0]}),d=dlg('<div id="gvw"></div>');
+ var ALL=D.items.concat(D.extra).filter(function(r){return r[6]!==0}).map(function(r){return r[0]}),d=dlg('<div id="gvw"></div>');
  function nvOf(u){return NVL.filter(function(x){return x.u===u})[0]}
  function okC(u,c){var n=nvOf(u);return !n||!n.hang.length||n.hang.indexOf(item(c).g)>=0}
  function owner(c,ex){return Object.keys(ST.asg).filter(function(u){return u!==ex&&ST.asg[u].indexOf(c)>=0})[0]}

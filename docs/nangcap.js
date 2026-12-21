@@ -57,10 +57,10 @@ IC.dvu='<path d="M3 17l4-10 4 10M4.5 14h5M14 7h7M14 12h7M14 17h7"/>';
 var GRP=[['tq','Tổng quan','tq',['tq']],['ban','Bán','ban',['ban']],['kho','Kho','kho',['kho','kt','hh','ck','cb']],['dat','Đặt hàng','dat',['dh','tkd','dat','so']],['kh','Khác','dl',['dl','dvu','nv']]];
 var ITEMS={kho:[['kho','Nhập hàng · Kiểm kê','Ghi nhanh hàng nhập, đếm tồn'],['kt','Kiểm tồn','Tồn đầu kỳ, nhập mua, kiểm cuối ngày, đối soát'],['ck','Chuyển kho','Chuyển hàng giữa 2 cửa hàng'],['hh','Kiểm kho · hao hụt','Tải tồn lên, nhập số thực tế, trừ hàng chế biến, nhật ký hao hụt'],['cb','Chế biến','NVL thô thành thành phẩm, sổ chế biến']],
  dat:[['dh','Đặt hàng ngày mai','Nạp số bán POS, đề xuất đặt, duyệt, chép Zalo'],['tkd','Xuất bán & đặt hàng mai','Thống kê theo ngày, dự kiến đặt, chép dán Zalo'],['dat','Gợi ý đặt theo mức cần','Mức cần tự đặt cho từng mã'],['so','Sổ nấu','Báo cáo nấu trong ngày']],
- kh:[['dl','Dữ liệu','Nạp file danh mục, công thức, giá bán'],['dvu','Đơn vị chẵn / lẻ','Xem và chỉnh đơn vị từng mã'],['nv','Nhân viên','Tài khoản, mật khẩu, phân quyền, nhóm hàng kiểm'],['@ketca','Két tiền','Mở trang kết ca tiền'],['@out','Đăng xuất','Thoát tài khoản trên máy này']]};
+ kh:[['dl','Dữ liệu','Nạp file danh mục, công thức, giá bán'],['dvu','Đơn vị chẵn / lẻ','Xem và chỉnh đơn vị từng mã'],['nv','Nhân viên','Tài khoản, mật khẩu, phân quyền, nhóm hàng kiểm'],['@sp','Danh sách sản phẩm','Thêm, sửa, xóa, cập nhật từ file Excel'],['@ketca','Két tiền','Mở trang kết ca tiền'],['@out','Đăng xuất','Thoát tài khoản trên máy này']]};
 var QMAP={hh:'kho',tq:'tq',ban:'ban',kho:'kho',ck:'ck',cb:'cb',dh:'dat',tkd:'dat',dat:'dat',so:'so',dl:'dl',dvu:'dl'};
 function okT(t){var m=window.TH_ME;if(t==='nv')return !!m&&m.role==='admin';if(!m||m.role!=='nhanvien')return true;var q=m.quyen||[];
- if(t==='kt'||t==='out')return true;if(t==='ketca')return ['ca','sg','tk','tq'].some(function(k){return q.indexOf(k)>=0});var k=QMAP[t];return !k||q.indexOf(k)>=0}
+ if(t==='sp')return false;if(t==='kt'||t==='out')return true;if(t==='ketca')return ['ca','sg','tk','tq'].some(function(k){return q.indexOf(k)>=0});var k=QMAP[t];return !k||q.indexOf(k)>=0}
 function grpOk(G){return G[3].some(okT)||(ITEMS[G[0]]||[]).some(function(x){return okT(x[0].replace('@',''))})}
 function navHtml(){return (window.brandHtml?window.brandHtml():'<div class="brand">Tách Hoa</div>')+GRP.filter(grpOk).map(function(G){var on=G[3].indexOf(tab)>=0,one=G[3].length===1;
  return '<button '+(one?'data-tab="'+G[3][0]+'"':'data-grp="'+G[0]+'"')+' class="'+(on?'on':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+IC[G[2]]+'</svg><span>'+G[1]+(one?'':' ▴')+'</span></button>'}).join('')}
@@ -123,7 +123,7 @@ function recalcAll(){var Z=snap();['out','inp'].forEach(function(w){F[w].forEach
 function vCb(){var h;try{h=F?vForm():vList()}catch(x){h='<div class="nc-cd">Lỗi hiển thị: '+esc(x.message)+'</div>';console.error(x)}
  g('m').innerHTML='<div class="nc">'+h+'</div>';if(F)recalcAll();
  if(CBHL&&!F){var el=g('cb_'+CBHL);if(el)el.scrollIntoView({block:'center'})}}
-function picker(w){var q='',gs='',all=Object.keys(CAT).map(function(c){return CAT[c]}).filter(function(x){return x.k==='NVL'}).sort(function(a,b){return a.g.localeCompare(b.g,'vi')||a.n.localeCompare(b.n,'vi')}),grs=[];
+function picker(w){var q='',gs='',all=Object.keys(CAT).map(function(c){return CAT[c]}).filter(function(x){return x.k==='NVL'&&!x.off}).sort(function(a,b){return a.g.localeCompare(b.g,'vi')||a.n.localeCompare(b.n,'vi')}),grs=[];
  all.forEach(function(x){if(grs.indexOf(x.g)<0)grs.push(x.g)});
  var d=dlgx('<div class="hd"><b>'+(w==='out'?'Chọn thành phẩm chế biến':'Chọn NVL thô dùng để chế biến')+'</b><button data-x="1" aria-label="Đóng">✕</button></div><input type="search" class="sq" placeholder="Tìm tên hàng (gõ không dấu cũng được)" autocomplete="off"><div class="ch"></div><div class="lx"></div>');
  function draw(){d.querySelector('.ch').innerHTML=['']
@@ -238,7 +238,7 @@ function vTkd(){var Z=snap(),shops=TK.all?[0,1]:[cnv()],to=dayv(),
  h+='<div class="nc-cd"><h3>Văn bản dán Zalo</h3><textarea id="nc-zl" rows="12">'+esc(zaloText(Z,shops))+'</textarea><div class="nc-ka"><button class="pri" data-nc="tkcopy">Sao chép để dán Zalo</button>'+(navigator.share?'<button data-nc="tkshare">Chia sẻ</button>':'')+'</div><small>Có thể sửa trực tiếp nội dung trước khi sao chép.</small></div>';
  g('m').innerHTML='<div class="nc">'+h+'</div>'}
 /* ---------- 4. Trang chỉnh đơn vị chẵn / lẻ ---------- */
-function vDvu(){var all=Object.keys(CAT).map(function(c){return CAT[c]}).sort(function(a,b){return a.g.localeCompare(b.g,'vi')||a.n.localeCompare(b.n,'vi')}),
+function vDvu(){var all=Object.keys(CAT).map(function(c){return CAT[c]}).filter(function(x){return !x.off}).sort(function(a,b){return a.g.localeCompare(b.g,'vi')||a.n.localeCompare(b.n,'vi')}),
  h='<div class="nc-cd"><b>Đơn vị chẵn / lẻ</b><small>Lẻ: ml, gram, cái, ống, trái, miếng, viên, cục, tấm... Chẵn: hộp, bịch, chai, kg, lít, cây, bình, thùng, lon... Chọn đơn vị ưu tiên cho từng mã, lưu chung cho mọi máy.</small>'+V.toggle()+'<input type="search" id="nc-dq" placeholder="Tìm tên hàng" autocomplete="off" style="width:100%;margin-top:8px"></div>';
  return h+all.map(function(x){var s=V.info(x.c),le=s.le[0],ch=s.chan[0],ok=s.le.length&&s.chan.length;
   var sel=function(w,L){return '<select data-ncdv="'+w+'" data-c="'+esc(x.c)+'"'+(L.length>1?'':' disabled')+'>'+(L.length?L.map(function(y){return '<option value="'+y.u+'">'+esc(V.name(y.u))+'</option>'}).join(''):'<option>–</option>')+'</select>'};
@@ -251,6 +251,7 @@ document.addEventListener('click',function(e){var s0=e.target.closest('.ncs .bk'
  switch(d.nc){
   case 'shut':shut();break;
   case 'ketca':location.href='ketca.html';break;
+  case 'sp':shut();if(window.SP)window.SP.mo();break;
   case 'out':shut();hoi('Đăng xuất khỏi máy này?',null,function(){dangNhap()});break;
   case 'cbnew':openF(null);break;
   case 'cbxuat':xuatSo();break;

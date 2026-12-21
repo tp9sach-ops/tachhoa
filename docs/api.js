@@ -7,7 +7,7 @@ window.google={script:{get run(){
     return function(){
       fetch(API_URL,{method:'POST',body:JSON.stringify({fn:k,args:[].slice.call(arguments)})})
       .then(function(r){return r.json()})
-      .then(function(j){if('err' in j){if(no)no(new Error(j.err))}else if(ok)ok(j.ok)},
+      .then(function(j){if('err' in j){if(no)no(new Error(j.err))}else{if((k==='KHO_tai'||k==='KHO_ghi')&&window.SP)try{window.SP.sync(j.ok)}catch(x){console.error(x)}if(ok)ok(j.ok)}},
             function(){if(no)no(new Error('Chưa kết nối được máy chủ. Kiểm tra mạng và bản triển khai Apps Script'))});
     };
   }});
@@ -190,7 +190,7 @@ window.google={script:{get run(){
       L.forEach(function(f,k){
         fetch(f,{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){T[k]=t},function(){}).then(function(){if(++dem===L.length)chay(0)});
       });
-    })(['congthuc.js','danhmuc.js','banggia.js','bangianhap.js','kiemkho.js','donvi.js','nangcap.js','nhanvien.js','datmai.js','quydoi.js']);
+    })(['congthuc.js','danhmuc.js','sanpham.js','banggia.js','bangianhap.js','kiemkho.js','donvi.js','nangcap.js','nhanvien.js','datmai.js','quydoi.js']);
     ve();
   });
 })();

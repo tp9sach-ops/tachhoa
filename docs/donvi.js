@@ -38,7 +38,7 @@ CHAN={HOP:1,BICH:1,CHAI:1,KG:1,LIT:1,L:1,CAY:1,BINH:1,THUNG:1,LON:1,KHAY:1,GOI:1
 PRI=['HOP','CHAI','BICH','BINH','LON','THUNG','CAY','KHAY','KG','LIT','L','GOI','GOI1KG'],
 CAT={},OV={},M=null,CACHE={};
 try{M=localStorage.getItem('kk_cl')||null}catch(x){}
-D.items.concat(D.extra).forEach(function(r){CAT[r[0]]={c:r[0],n:r[1],u:r[2],g:r[5],k:r[4],us:null}});
+D.items.concat(D.extra).forEach(function(r){CAT[r[0]]={c:r[0],n:r[1],u:r[2],g:r[5],k:r[4],off:r[6]===0,us:null}});
 function norm(u){u=String(u||'').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/Đ/g,'D');return {GRAM:'GR',L:'LIT'}[u]||u}
 function name(u){return D.donvi[u]||u||''}
 function num(n,d){d=d==null?3:d;var p=Math.pow(10,d);return (Math.round(n*p)/p).toLocaleString('vi-VN',{maximumFractionDigits:d})}
