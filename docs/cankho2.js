@@ -1,7 +1,7 @@
 /* Cân kho bổ sung: (1) iPOS THAY tồn đầu kỳ nên số ghi file = tồn đầu kỳ đang có + (thực tế - tồn POS); (2) chọn nhiều file trong Lịch sử để xuất 1 file tổng hợp. */
 (function(){
 var D=window.KK_DATA,K=window.KKX,V=window.DV,M=document.getElementById('m');if(!D||!K||!V||!M)return;
-var TD0={1:{'6EGSDGJYBG9C':17280,'6DYT7B8ELWAV':11340,'7GYV98X8QAA5':2624}},SEL={};
+var TD0={1:{'6EGSDGJYBG9C':17280,'6DYT7B8ELWAV':11340,'7GYV98X8QAA5':2624}},SEL=window.CKSEL={};
 function r4(n){return Math.round(n*1e4)/1e4}
 function get(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch(x){return {}}}
 function put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(x){}}
