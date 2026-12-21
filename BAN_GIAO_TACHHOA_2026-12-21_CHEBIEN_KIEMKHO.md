@@ -23,3 +23,9 @@
 ## Chưa làm / lưu ý
 - Cập nhật danh sách sản phẩm từ file "Danh sách hàng hoá (15).xlsx" (bỏ sản phẩm ngừng hoạt động + mục quản lý thêm/sửa/xóa sản phẩm) CHƯA làm trong phiên này. Phát hiện lúc đối chiếu: 2 mã cũ đã ngừng (kem nhãn 3DQTT3M8X6BA, Nắp quai nhám CCDCNAPUAYNHAM), 3 NVL mới đang hoạt động (Nước đá, Nước nóng 70 độ C, Nước lọc) và nhiều thành phẩm mới (loại 1).
 - Kiểm kho tính chế biến theo ngày; nếu báo cáo tồn đã gồm cả phiếu chế biến trước đó, đặt "Tính chế biến từ ngày" đúng ngày để tránh trừ hai lần.
+
+## Cập nhật 17:00: công thức chuẩn chế biến
+- `docs/nangcap.js`: sự kiện mới `cte` {c: mã thành phẩm, oq/ou/ob: số lượng chuẩn (đơn vị nhập / đơn vị / đơn vị chuẩn), inp:[[mã NVL, base, số nhập, đơn vị]]} và `xcte` (xóa). Mỗi thành phẩm một công thức, lưu mới thì thay cũ. Không cần sửa Apps Script.
+- Tab Chế biến: khối gập "Công thức chuẩn (N)" có + Công thức mới / Sửa / Xóa (chỉ admin và quản lý). Form riêng `F.std`: chọn 1 thành phẩm + số lượng chuẩn + NVL thô, nút "Lưu công thức chuẩn".
+- Phiếu chế biến: nhập số lượng (hoặc đổi đơn vị) thành phẩm thì NVL thô tự thêm/tính theo tỉ lệ (`applyRecipe`). Sửa số NVL thô nào thì dòng đó đánh dấu `m` (chỉ lần này, không đè khi đổi số thành phẩm), công thức chuẩn không đổi. Nút "Tính lại theo công thức chuẩn" bỏ các chỉnh tay; nút "Lưu làm công thức chuẩn" (admin/quản lý, cần đúng 1 thành phẩm) cập nhật chuẩn theo số đang nhập. Mở phiếu cũ để sửa thì coi mọi dòng NVL là chỉnh tay, không bị tự tính đè.
+- Đã thử Chrome thật với API giả: lưu chuẩn, nhập 4 thành phẩm ra NVL gấp đôi, chỉnh tay mứt dâu giữ nguyên khi đổi số thành phẩm, phiếu lưu đúng số đã chỉnh, công thức chuẩn không đổi.

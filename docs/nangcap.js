@@ -31,10 +31,10 @@ function copyText(s,cb){function cu(){var a=document.createElement('textarea');a
 function dlgx(h){var d=document.createElement('dialog');d.className='nc-dlg';d.innerHTML=h;document.body.appendChild(d);d.addEventListener('close',function(){d.remove()});d.addEventListener('click',function(e){if(e.target===d)d.close()});d.showModal();return d}
 function ctrlSel(id,lab,opts,cur){return '<label>'+lab+'<select id="'+id+'">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(String(o[0])===String(cur)?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>'}
 /* ---------- ảnh chụp dữ liệu từ nhật ký ---------- */
-function snap(){var pk={},cb={},pos={};
- E.forEach(function(e){if(e.t==='pk')pk[e.k]=e;else if(e.t==='xpk')delete pk[e.k];else if(e.t==='cbk')cb[e.k]=e;else if(e.t==='xcbk')delete cb[e.k];
+function snap(){var pk={},cb={},pos={},ct={};
+ E.forEach(function(e){if(e.t==='pk')pk[e.k]=e;else if(e.t==='xpk')delete pk[e.k];else if(e.t==='cbk')cb[e.k]=e;else if(e.t==='xcbk')delete cb[e.k];else if(e.t==='cte')ct[e.c]=e;else if(e.t==='xcte')delete ct[e.c];
   else if(e.t==='pos')pos[e.cn+'|'+e.day]=e;else if(e.t==='xpos'){var p=pos[e.cn+'|'+e.day];if(p&&p.id===e.ref)delete pos[e.cn+'|'+e.day]}});
- return {pk:Object.keys(pk).map(function(k){return pk[k]}),cb:Object.keys(cb).map(function(k){return cb[k]}),pos:pos}}
+ return {pk:Object.keys(pk).map(function(k){return pk[k]}),cb:Object.keys(cb).map(function(k){return cb[k]}),pos:pos,ct:ct}}
 function key(e,l){return e.day+(l==='kk'?'2':'1')+String(e.at||'')}
 /* tồn ước tính = số kiểm cuối ngày (hoặc tồn đầu kỳ) mới nhất + nhập mua + thành phẩm chế biến - NVL thô chế biến. Chưa trừ hàng bán. */
 function tonUoc(Z,i,c,day,skipK){var best=null;
@@ -74,13 +74,14 @@ function shut(){var s=g('ncs');if(!s)return;s.classList.remove('go');setTimeout(
 var F=null,CBX={};
 function openF(rec){var L=function(r){return {c:r[0],q:r[2]!=null?r[2]:r[1],u:r[3]||V.pick(r[0],'le').u,ttb:r[4]!=null?r[4]:null}};
  F=rec?{k:rec.k,k0:rec.k,cn:rec.cn,day:rec.day,note:rec.note||'',out:rec.out.map(L),inp:rec.inp.map(L)}:{k:uid('CB'),k0:null,cn:cnv(),day:dayv(),note:'',out:[],inp:[]};
+if(rec)F.inp.forEach(function(l){l.m=true});
  ve();scrollTo(0,0)}
 function recTable(e){var rows=function(L,w){return (L||[]).map(function(r){var neg=w==='inp'&&r[5]!=null&&r[5]<0;
   return '<tr><td><b>'+esc(it(r[0]).n)+'</b><small>'+(w==='inp'?'NVL thô':'Thành phẩm')+'</small></td><td>'+(r[4]==null?'–':V.show(r[0],r[4]))+'</td><td class="'+(w==='inp'?'neg':'pos')+'">'+(w==='inp'?'− ':'+ ')+V.show(r[0],r[1])+'</td><td class="'+(neg?'neg':'')+'">'+(r[5]==null?'–':V.show(r[0],r[5]))+'</td></tr>'}).join('')};
  return '<div class="tw" style="margin-top:8px"><table><tr><th>Hàng</th><th>Tồn trước</th><th>Xuất / Nhập</th><th>Còn lại / Tổng tồn</th></tr>'+rows(e.inp,'inp')+rows(e.out,'out')+'</table></div>'}
 function vList(){var i=cnv(),Z=snap(),L=Z.cb.filter(function(e){return e.cn===i}).sort(function(a,b){return b.day.localeCompare(a.day)||String(b.at).localeCompare(String(a.at))});
  var h='<div class="nc-cd"><div class="nc-row"><div><b>Chế biến · '+esc(CN[i])+'</b><small>Chọn thành phẩm, NVL thô đã dùng và định lượng. Lưu xong có thể tạo luôn file nhập hàng.</small></div><div class="nc-ka"><button class="pri" data-nc="cbnew">+ Chế biến mới</button><button data-nc="cbxuat">Xuất sổ Excel</button></div></div>'+V.toggle()+'</div>';
- h+=vSo(i);
+ h+=vRec()+vSo(i);
  if(!L.length)return h+'<div class="nc-cd nc-mu">Chưa có phiếu chế biến nào cho cửa hàng này.</div>';
  return h+L.map(function(e){var lk=Z.pk.filter(function(d){return d.cb===e.k})[0];
   return '<div class="nc-cd" id="cb_'+e.k+'"'+(CBHL===e.k?' style="outline:3px solid var(--p)"':'')+'><div class="nc-row"><div><b>'+dmy(e.day)+' · '+e.out.map(function(r){return esc(it(r[0]).n)}).join(', ')+'</b><small>Thu được: '+e.out.map(function(r){return V.both(r[0],r[1])}).join('; ')+'</small><small>Định lượng dùng: '+dinhLuong(e)+'</small><small>'+e.inp.length+' NVL thô · '+esc(e.by||'?')+' lúc '+gio(e)+(e.note?' · '+esc(e.note):'')+'</small></div><span class="nc-pill '+(lk?'ok':'wn')+'">'+(lk?'Đã tạo nhập hàng':'Chưa tạo nhập hàng')+'</span></div>'+
@@ -90,10 +91,27 @@ function unitOpts(c,sel){var s=V.info(c),a=s.le.concat(s.chan);if(!a.length)a=[{
 function lineHtml(w,j){var l=F[w][j],x=it(l.c);
  return '<div class="nc-ln" data-w="'+w+'" data-j="'+j+'"><div><b>'+esc(x.n)+'</b><small>'+esc(x.g)+' · đơn vị chuẩn '+esc(V.name(x.u))+'</small></div><button class="nc-x" data-nc="del" data-w="'+w+'" data-j="'+j+'" aria-label="Bỏ dòng">✕</button>'+
  '<div class="nc-q"><input inputmode="decimal" autocomplete="off" data-ncf="q" placeholder="'+(w==='out'?'số lượng đạt được':'số lượng dùng')+'" value="'+ps(l.q)+'" aria-label="Số lượng"><select data-ncf="u" aria-label="Đơn vị">'+unitOpts(l.c,l.u)+'</select></div>'+
- '<div class="nc-tt"><label>Tồn trước<input inputmode="decimal" autocomplete="off" data-ncf="tt" placeholder="tự tính"></label><div class="nc-res"></div></div></div>'}
-function vForm(){var sec=function(w,t){return '<div class="nc-cd"><h3>'+t+'</h3><div>'+F[w].map(function(_,j){return lineHtml(w,j)}).join('')+'</div><button data-nc="add" data-w="'+w+'">+ Chọn '+(w==='out'?'thành phẩm':'nguyên vật liệu thô')+'</button></div>'};
+ '<div class="nc-tt"><label>Tồn trước<input inputmode="decimal" autocomplete="off" data-ncf="tt" placeholder="tự tính"></label><div class="nc-res"></div></div>'+(w==='out'&&!F.std?recHint(l.c):'')+(w==='inp'&&l.auto&&!l.m?'<small style="grid-column:1/-1">Tự tính theo công thức chuẩn. Sửa số này chỉ áp dụng cho phiếu này.</small>':'')+(w==='inp'&&l.m&&!F.std?'<small class="warnx" style="grid-column:1/-1">Đã chỉnh tay cho lần này.</small>':'')+'</div>'}
+function isAD2(){var m=window.TH_ME;return !m||m.role!=='nhanvien'}
+function recHint(c){var r=snap().ct[c];return r?'<small style="grid-column:1/-1;color:#17692d">Có công thức chuẩn (cho '+V.num(r.oq)+' '+esc(V.name(r.ou))+'): '+r.inp.map(function(x){return esc(it(x[0]).n)}).join(', ')+'</small>':'<small class="warnx" style="grid-column:1/-1">Chưa có công thức chuẩn cho thành phẩm này.</small>'}
+function applyRecipe(){if(F.std)return;var Z=snap(),need={};
+ F.out.forEach(function(l){var r=Z.ct[l.c];if(!r||!(l.q>0))return;var k=l.q*V.f(l.c,l.u)/r.ob;r.inp.forEach(function(x){var n=need[x[0]]=need[x[0]]||{b:0,u:x[3]};n.b+=x[1]*k})});
+ F.inp=F.inp.filter(function(l){return l.m||need[l.c]||!l.auto});
+ Object.keys(need).forEach(function(c){var l=F.inp.filter(function(x){return x.c===c})[0],n=need[c];
+  if(!l)F.inp.push({c:c,q:Math.round(n.b/V.f(c,n.u)*1e6)/1e6,u:n.u,ttb:null,auto:true});
+  else if(!l.m){l.q=Math.round(n.b/V.f(c,l.u)*1e6)/1e6;l.auto=true}})}
+function reF(w,j,t){var p=t?t.selectionStart:null;vCb();var n=document.querySelector('.nc-ln[data-w="'+w+'"][data-j="'+j+'"] [data-ncf="q"]');if(n){n.focus();if(p!=null)try{n.setSelectionRange(p,p)}catch(x){}}}
+function stdOf(){var l=F.out[0];if(!l||!(l.q>0))return null;var inp=F.inp.filter(function(x){return x.q>0}).map(function(x){return [x.c,r4(x.q*V.f(x.c,x.u)),x.q,x.u]});
+ return inp.length?{t:'cte',c:l.c,oq:l.q,ou:l.u,ob:r4(l.q*V.f(l.c,l.u)),inp:inp}:null}
+function vRec(){var Z=snap(),ks=Object.keys(Z.ct).sort(function(a,b){return it(a).n.localeCompare(it(b).n,'vi')}),ad=isAD2();
+ return '<details class="nc-cd"><summary style="cursor:pointer;font-weight:600">Công thức chuẩn ('+ks.length+')</summary><small>Nhập số lượng thành phẩm khi chế biến, NVL thô tự tính theo công thức. Sửa số trong một phiếu chỉ áp dụng cho phiếu đó, công thức chuẩn chỉ đổi khi bạn sửa ở đây.</small>'+
+ (ad?'<div class="nc-ka"><button data-nc="rnew">+ Công thức mới</button></div>':'')+
+ ks.map(function(c){var r=Z.ct[c];return '<div style="border-top:1px solid var(--ln);padding:6px 0"><b>'+esc(it(c).n)+'</b><small>Cho '+V.num(r.oq)+' '+esc(V.name(r.ou))+': '+r.inp.map(function(x){return esc(it(x[0]).n)+' '+V.num(x[2])+' '+esc(V.name(x[3]))}).join(' · ')+'</small>'+(ad?'<div class="nc-ka"><button data-nc="rsua" data-c="'+esc(c)+'">Sửa</button><button class="del" data-nc="rdel" data-c="'+esc(c)+'">Xóa</button></div>':'')+'</div>'}).join('')+'</details>'}
+function vForm(){if(F.std)return '<div class="nc-cd"><h3>Công thức chuẩn</h3><small>Chọn 1 thành phẩm, nhập số lượng chuẩn và NVL thô dùng cho số lượng đó. Lưu xong, mọi lần chế biến sau tự tính theo tỉ lệ này.</small>'+V.toggle()+'</div>'+['out','inp'].map(function(w){return '<div class="nc-cd"><h3>'+(w==='out'?'1. Thành phẩm và số lượng chuẩn':'2. NVL thô dùng cho số lượng đó')+'</h3><div>'+F[w].map(function(_,j){return lineHtml(w,j)}).join('')+'</div><button data-nc="add" data-w="'+w+'">+ Chọn '+(w==='out'?'thành phẩm':'nguyên vật liệu thô')+'</button></div>'}).join('')+'<div class="nc-bar"><button data-nc="cbhuy">Hủy</button><button class="pri" data-nc="rstd">Lưu công thức chuẩn</button></div>';
+ var sec=function(w,t){return '<div class="nc-cd"><h3>'+t+'</h3><div>'+F[w].map(function(_,j){return lineHtml(w,j)}).join('')+'</div><button data-nc="add" data-w="'+w+'">+ Chọn '+(w==='out'?'thành phẩm':'nguyên vật liệu thô')+'</button></div>'};
  return '<div class="nc-cd"><h3>'+(F.k0?'Sửa phiếu':'Phiếu')+' chế biến · '+esc(CN[F.cn])+'</h3><div class="nc-g2"><label>Ngày<input type="date" id="nc-day" value="'+F.day+'"></label><label>Ghi chú<input id="nc-note" value="'+esc(F.note)+'" placeholder="Không bắt buộc"></label></div>'+V.toggle()+'</div>'+
  sec('out','1. Thành phẩm chế biến (số lượng đạt được)')+sec('inp','2. Nguyên vật liệu thô dùng để chế biến (định lượng)')+
+ '<div class="nc-cd"><b>Công thức chuẩn</b><small>NVL thô tự tính khi nhập số lượng thành phẩm. Sửa số ở trên chỉ áp dụng cho phiếu này.</small><div class="nc-ka"><button data-nc="rcalc">Tính lại theo công thức chuẩn</button>'+(isAD2()?'<button data-nc="rsave">Lưu làm công thức chuẩn</button>':'')+'</div></div>'+
  '<div class="nc-bar"><button data-nc="cbhuy">Hủy</button><button class="pri" data-nc="cbluu">Lưu chế biến</button></div>'}
 function calc(w,j,Z){var l=F[w][j],f=V.f(l.c,l.u),qb=(l.q||0)*f,est=tonUoc(Z||snap(),F.cn,l.c,F.day,F.k0),tt=l.ttb!=null?l.ttb:(est?est.v:null);
  return {f:f,qb:qb,est:est,tt:tt,after:tt==null?null:(w==='inp'?tt-qb:tt+qb)}}
@@ -115,7 +133,7 @@ function picker(w){var q='',gs='',all=Object.keys(CAT).map(function(c){return CA
  draw();
  d.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.x){d.close();return}if(b.dataset.g!=null){gs=b.dataset.g;draw();return}if(b.dataset.c){addLine(w,b.dataset.c);d.close()}});
  d.querySelector('.sq').addEventListener('input',function(e){q=nz(e.target.value);draw()})}
-function addLine(w,c){if(F[w].some(function(l){return l.c===c}))return;F[w].push({c:c,q:null,u:V.pick(c,V.mode()).u,ttb:null});vCb();
+function addLine(w,c){if(F.std&&w==='out')F.out=[];if(F[w].some(function(l){return l.c===c}))return;F[w].push({c:c,q:null,u:V.pick(c,V.mode()).u,ttb:null});vCb();
  var n=document.querySelector('.nc-ln[data-w="'+w+'"][data-j="'+(F[w].length-1)+'"] [data-ncf="q"]');if(n)n.focus()}
 function luuCb(){var Z=snap(),mk=function(w){return F[w].map(function(l,j){return {l:l,j:j}}).filter(function(x){return x.l.q>0}).map(function(x){var r=calc(w,x.j,Z);
   return [x.l.c,r4(x.l.q*r.f),x.l.q,x.l.u,r.tt==null?null:r4(r.tt),r.after==null?null:r4(r.after)]})};
@@ -237,6 +255,14 @@ document.addEventListener('click',function(e){var s0=e.target.closest('.ncs .bk'
   case 'cbnew':openF(null);break;
   case 'cbxuat':xuatSo();break;
   case 'cbnhapall':nhapRange();break;
+  case 'rnew':F={k:uid('CT'),k0:null,std:true,cn:cnv(),day:dayv(),note:'',out:[],inp:[]};ve();scrollTo(0,0);break;
+  case 'rsua':var rc=snap().ct[d.c];if(!rc)break;F={k:uid('CT'),k0:null,std:true,cn:cnv(),day:dayv(),note:'',out:[{c:rc.c,q:rc.oq,u:rc.ou,ttb:null}],inp:rc.inp.map(function(x){return {c:x[0],q:x[2],u:x[3],ttb:null,m:true}})};ve();scrollTo(0,0);break;
+  case 'rdel':var rd=d.c;hoi('Xóa công thức chuẩn của '+it(rd).n+'? Các phiếu chế biến đã lưu không bị ảnh hưởng.',null,function(){post({t:'xcte',c:rd},function(){ve()})});break;
+  case 'rstd':var sd=stdOf();if(!sd)return bao('Chọn thành phẩm có số lượng, và ít nhất 1 NVL thô có số lượng.');
+   hoi('Lưu công thức chuẩn của '+it(sd.c).n+'? Các lần chế biến sau sẽ tính theo công thức này.',null,function(){post(sd,function(){F=null;ve()})});break;
+  case 'rsave':if(F.out.length!==1)return bao('Công thức chuẩn chỉ lưu được khi phiếu có đúng 1 thành phẩm.');var s2=stdOf();if(!s2)return bao('Nhập số lượng thành phẩm và NVL thô trước khi lưu công thức.');
+   hoi('Cập nhật công thức chuẩn của '+it(s2.c).n+' theo số đang nhập? Các lần chế biến sau sẽ tính theo công thức mới.',null,function(){post(s2,function(){vCb()})});break;
+  case 'rcalc':F.inp.forEach(function(l){l.m=false});applyRecipe();vCb();break;
   case 'cbhuy':hoi('Bỏ phiếu chế biến đang nhập, không lưu?',null,function(){F=null;ve()});break;
   case 'cbluu':luuCb();break;
   case 'add':picker(d.w);break;
@@ -255,11 +281,11 @@ document.addEventListener('input',function(e){var t=e.target;
  if(t.id==='nc-dq'){var q=nz(t.value);document.querySelectorAll('.nc-dr').forEach(function(r){r.hidden=q&&r.dataset.s.indexOf(q)<0});return}
  var f=t.dataset&&t.dataset.ncf;if(!f||!F||f==='u')return;
  var ln=t.closest('.nc-ln'),w=ln.dataset.w,j=+ln.dataset.j,l=F[w][j],v=pn(t.value);
- if(f==='q'){l.q=(v==null||isNaN(v))?null:v;t.classList.toggle('bad',isNaN(v))}
+ if(f==='q'){l.q=(v==null||isNaN(v))?null:v;t.classList.toggle('bad',isNaN(v));if(w==='out'&&!F.std){applyRecipe();return reF(w,j,t)}if(w==='inp')l.m=true}
  else if(f==='tt'){if(t.value.trim()==='')l.ttb=null;else if(!isNaN(v))l.ttb=r4(v*V.f(l.c,l.u))}
  paint(w,j)});
 document.addEventListener('change',function(e){var t=e.target,d=t.dataset||{};
- if(d.ncf==='u'&&F){var ln=t.closest('.nc-ln'),w=ln.dataset.w,j=+ln.dataset.j;F[w][j].u=t.value;paint(w,j);return}
+ if(d.ncf==='u'&&F){var ln=t.closest('.nc-ln'),w=ln.dataset.w,j=+ln.dataset.j;F[w][j].u=t.value;if(w==='out'&&!F.std){applyRecipe();return reF(w,j)}paint(w,j);return}
  if(t.id==='nc-day'&&F){F.day=t.value;recalcAll();return}
  if(t.id==='cbr-a'||t.id==='cbr-b'){var rr=rng();if(t.value)rr[t.id==='cbr-a'?'a':'b']=t.value;vCb();return}
  if(d.ncdv){var row=t.closest('.nc-dr'),sl=row.querySelectorAll('select[data-ncdv]'),y=window.scrollY;
