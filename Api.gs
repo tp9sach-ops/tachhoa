@@ -21,6 +21,8 @@ function dsGv_(L){var g={};L.forEach(function(e){if(e.t==='gv')g[e.k]=e;else if(
 function duyet_(L,k){var v=0;L.forEach(function(e){if(e.t==='dgv'&&e.k===k)v=e.v?1:0});return v}
 // Nhân viên: không có quyền 'kt' thì không nhận dữ liệu kiểm tồn chung; chỉ nhận phần giao cho mình.
 var SK_KT=['pk','xpk','pos','xpos'];
+// Đặt hàng ngày mai: gi (số bán POS), xgi, od (đơn đề xuất), dod (duyệt), xod. Chỉ người có quyền 'dat' nhận; duyệt/xóa đơn chỉ admin hoặc quản lý.
+var SK_DAT=['gi','xgi','od','dod','xod'];
 function KHO_tai(t){
   var u=user_(t),L=nkAll_();
   if(u.VaiTro!=='nhanvien')return L;
@@ -31,6 +33,7 @@ function KHO_tai(t){
     if(e.t==='pk'&&e.gv)return e.u===me;
     if(e.t==='xpk'&&String(e.k).indexOf('~')>=0)return String(e.k).slice(-(me.length+1))==='~'+me;
     if(SK_KT.indexOf(e.t)>=0)return kt;
+    if(SK_DAT.indexOf(e.t)>=0)return coQuyen_(u,'dat');
     return true;
   }).map(function(e){
     if(e.t!=='gv')return e;
@@ -49,6 +52,8 @@ function KHO_ghi(t,e){
         a.c.forEach(function(c){if(seen[c])throw new Error('Mã '+c+' đang giao cho 2 người');seen[c]=1})});
     }
   }
+  if(nv&&['dod','xod'].indexOf(e.t)>=0)throw new Error('Chỉ admin hoặc quản lý được duyệt hoặc xóa đơn đặt hàng');
+  if(nv&&['gi','xgi','od'].indexOf(e.t)>=0&&!coQuyen_(u,'dat'))throw new Error('Bạn không có quyền đặt hàng');
   if(nv&&e.t==='pk'&&!e.gv&&!coQuyen_(u,'kt'))throw new Error('Bạn không có quyền lập phiếu kiểm tồn');
   if(nv&&['xpk','pos','xpos'].indexOf(e.t)>=0&&!coQuyen_(u,'kt'))throw new Error('Bạn không có quyền kiểm tồn');
   if(nv&&['cbk','xcbk'].indexOf(e.t)>=0&&!coQuyen_(u,'cb'))throw new Error('Bạn không có quyền chế biến');

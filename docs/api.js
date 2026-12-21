@@ -190,7 +190,7 @@ window.google={script:{get run(){
       L.forEach(function(f,k){
         fetch(f,{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){T[k]=t},function(){}).then(function(){if(++dem===L.length)chay(0)});
       });
-    })(['congthuc.js','danhmuc.js','banggia.js','bangianhap.js','kiemkho.js','donvi.js','nangcap.js','nhanvien.js','quydoi.js']);
+    })(['congthuc.js','danhmuc.js','banggia.js','bangianhap.js','kiemkho.js','donvi.js','nangcap.js','nhanvien.js','datmai.js','quydoi.js']);
     ve();
   });
 })();
