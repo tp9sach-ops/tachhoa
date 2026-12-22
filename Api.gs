@@ -53,6 +53,7 @@ function KHO_ghi(t,e){
     }
   }
   if(nv&&['dod','xod'].indexOf(e.t)>=0)throw new Error('Chỉ admin hoặc quản lý được duyệt hoặc xóa đơn đặt hàng');
+  if(nv&&['bm','xbm','xbmk'].indexOf(e.t)>=0)throw new Error('Chỉ admin hoặc quản lý được tạo hoặc xóa phiếu bốc mẫu');
   if(nv&&['gi','xgi','od'].indexOf(e.t)>=0&&!coQuyen_(u,'dat'))throw new Error('Bạn không có quyền đặt hàng');
   if(nv&&e.t==='pk'&&!e.gv&&!coQuyen_(u,'kt'))throw new Error('Bạn không có quyền lập phiếu kiểm tồn');
   if(nv&&['xpk','pos','xpos'].indexOf(e.t)>=0&&!coQuyen_(u,'kt'))throw new Error('Bạn không có quyền kiểm tồn');
