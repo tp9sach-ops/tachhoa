@@ -6,15 +6,15 @@ function so(e){var m=e&&e.textContent.match(/-?[\d.]+(,\d+)?/);return m?parseFlo
 function khong(s){return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase()}
 function dung(t){
  t.dataset.ux=1;t.classList.add('dhx');t.parentNode.classList.add('dhx-w');
- var rows=[].slice.call(t.querySelectorAll('tr[data-g]')),max={},am=0,dat=0,du=0;
+ var rows=[].slice.call(t.querySelectorAll('tr[data-g]')),max={},sl={},am=0,dat=0,du=0;
  function dv(r){return ((r.querySelector('.dh-sold b')||{}).textContent||'').replace(/[-\d.,\s]/g,'')}
- rows.forEach(function(r){if(r.classList.contains('nc-gr'))return;var u=dv(r);max[u]=Math.max(max[u]||0,so(r.querySelector('.dh-sold b')))});
+ rows.forEach(function(r){if(r.classList.contains('nc-gr'))return;var u=dv(r);sl[u]=(sl[u]||0)+1;max[u]=Math.max(max[u]||0,so(r.querySelector('.dh-sold b')))});
  rows.forEach(function(r,i){r.dataset.i=i;if(r.classList.contains('nc-gr'))return;
   var c=r.cells,b=r.querySelector('.dh-sold b'),v=so(b),m=max[dv(r)],ton=r.querySelector('.dh-sh'),inp=c[2].querySelector('input'),o=c[2].querySelector('b');
   r.dataset.ban=v;r.dataset.ten=c[0].querySelector('b').textContent;
   var co=!!(inp||o);r.dataset.dat=co?1:0;co?dat++:du++;
   if(ton){var a=/-\s*\d/.test(ton.textContent);if(a)am++;ton.classList.add(a?'am':'on')}
-  var bar=document.createElement('i');bar.className='dhx-bar';bar.innerHTML='<i style="width:'+(m?Math.round(v/m*100):0)+'%"></i>';c[1].appendChild(bar);
+  var bar=document.createElement('i');bar.className='dhx-bar';bar.innerHTML='<i style="width:'+(m?Math.round(v/m*100):0)+'%"></i>';if(sl[dv(r)]>1)c[1].appendChild(bar);
   if(!co)c[2].innerHTML='<span class="dhx-du">Đủ hàng</span>';else if(o)o.className='dhx-dat'});
  var d=document.createElement('div');d.className='dhx-sum';
  d.innerHTML='<span class="d"><b>'+dat+'</b> cần đặt</span><span class="u"><b>'+du+'</b> đủ hàng</span><span class="a"><b>'+am+'</b> tồn âm</span>';
@@ -49,7 +49,7 @@ P+' tr:not(.nc-gr):hover td{background:var(--so)}'+P+' tr.nc-gr td{width:auto;te
 P+' .dh-sh.am,'+P+' .dh-sh.on{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:99px;background:#eef2f4}'+P+' .dh-sh.am{background:#fdeaea;color:#a8241c;font-weight:600}'+
 '.dhx-bar{display:block;height:5px;margin:6px auto 0;max-width:150px;border-radius:9px;background:var(--ln);overflow:hidden}.dhx-bar i{display:block;height:100%;background:var(--p)}'+
 '.dhx-dat{display:inline-block;padding:5px 14px;border-radius:10px;background:var(--p);color:#fff;font-size:15px}.dhx-du{display:inline-block;padding:3px 10px;border-radius:99px;background:#e3f4e8;color:#1e6b3a;font-size:12.5px;font-weight:600}'+P+' tr.dhx-no{display:none}'+
-'@media(max-width:560px){'+P+' td{padding:10px 6px}'+P+' td.dh-sold b{font-size:17px}.dhx-dat{padding:4px 8px;font-size:13.5px}}';
+'@media(max-width:560px){'+P+' td{padding:10px 6px}'+P+' td.dh-sold b{font-size:17px}.dhx-dat{padding:4px 7px;font-size:12.5px;white-space:nowrap}}';
 document.head.appendChild(c);
 new MutationObserver(quet).observe(document.body,{childList:true,subtree:true});quet();
 })();
