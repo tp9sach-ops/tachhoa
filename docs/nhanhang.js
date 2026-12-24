@@ -22,10 +22,11 @@ function copy(t,b){navigator.clipboard.writeText(t).then(function(){b.textConten
 var ORD=[{},{}];
 function rows(){var s=state();return (s.list[cn]||MD).filter(function(c){return CAT[c]}).map(function(c){
  var t=s.ton[cn][c],u=t?t[1]:dvDef(c),f=V.f(c,u),b=s.ban[cn]?(s.ban[cn].m[c]||0):null,tb=t?V.toBase(c,u,t[0]):null,o=ORD[cn][c];
- if(o==null&&t&&t[2]!=null)o=t[2];if(o==null&&b!=null&&tb!=null)o=Math.ceil(Math.max(0,b-tb)/f*10-1e-6)/10;
+ if(o==null&&t&&t[2]!=null)o=t[2];if(o==null&&b!=null&&tb!=null)o=Math.ceil(Math.max(0,b-tb)/f*10-1e-6)/10||0;
  return {c:c,u:u,ton:t?t[0]:null,ban:b==null?null:b/f,dat:o}})}
 function zalo(){var s=state(),b=s.ban[cn];return CH[cn]+':'+(b?' (số bán ngày '+b.day.split('-').reverse().join('/')+')':'')+'\n'+rows().map(function(r,i){var u=' '+V.name(r.u);
- return (i+1)+'. '+nm(r.c)+' '+(r.dat==null?'…':num(r.dat))+u+' ( tồn '+(r.ton==null?'?':num(r.ton)+u)+(r.ban==null?'':' | bán '+num(r.ban)+u)+' )'}).join('\n')}
+ if(r.ton==null)return (i+1)+'. '+nm(r.c)+(r.ban==null?'':' ( bán '+num(r.ban)+u+' )');
+ return (i+1)+'. '+nm(r.c)+' '+(r.dat==null?'…':num(r.dat))+u+' ( tồn '+num(r.ton)+u+(r.ban==null?'':' | bán '+num(r.ban)+u)+' )'}).join('\n')}
 window.nhDecor=function(){var w=$('#m .nc');if(!w||$('#nh-card',w))return;
  var old=document.createElement('details');old.innerHTML='<summary><b>Gợi ý nâng cao, duyệt đơn, lịch sử số bán</b></summary>';while(w.firstChild)old.appendChild(w.firstChild);
  var c=document.createElement('div');c.id='nh-card';c.className='nc-cd';
