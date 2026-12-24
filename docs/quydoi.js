@@ -41,3 +41,4 @@ window.thSync={pull:pull,state:function(){return {pend:pend,last:last}}};last=Da
 })();
 
 ;(function(){var s=document.createElement('script');var a=document.querySelector('script[src*="api.js"]');s.src=(a?a.src.replace(/[^\/]*$/,''):'')+'nhanhang.js?_='+Date.now();document.body.appendChild(s)})();
+;(function(){var s=document.createElement('script');s.src='zalogon.js?_='+Date.now();document.body.appendChild(s)})();
