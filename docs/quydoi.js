@@ -39,3 +39,5 @@ setInterval(function(){check();if(pend&&safe())show();pull(false)},25000);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')pull(true)});window.addEventListener('focus',function(){pull(true)});
 window.thSync={pull:pull,state:function(){return {pend:pend,last:last}}};last=Date.now();shown=(window.E||[]).length;paint();
 })();
+
+;(function(){var s=document.createElement('script');var a=document.querySelector('script[src*="api.js"]');s.src=(a?a.src.replace(/[^\/]*$/,''):'')+'nhanhang.js?_='+Date.now();document.body.appendChild(s)})();
