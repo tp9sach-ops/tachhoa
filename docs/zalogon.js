@@ -3,7 +3,7 @@
 /* dòng tên nhóm cuộn theo bảng, không ghim lên đầu (tránh chồng chữ) */
 var s=document.createElement('style');s.textContent='#nh-card th[colspan]{position:static}';document.head.appendChild(s);
 /* tin Zalo gọn: theo nhóm, mỗi món một dòng "Tên: đặt (tồn / bán)"; đủ hàng và không có số bán gộp dòng cuối */
-var ICON={'CÀ PHÊ':'☕','TRÀ SỮA & TRÀ':'🧋','TOPPING':'🍮','SỐT, ĐƯỜNG & NGUYÊN LIỆU':'🥣'};
+var ICON={'CÀ PHÊ':'☕','TRÀ SỮA & TRÀ':'🥤','TOPPING':'🍮','SỐT, ĐƯỜNG & NGUYÊN LIỆU':'🥣'};
 function hoa(t){return t.charAt(0).toUpperCase()+t.slice(1)}
 function dv(t){return String(t).trim().replace(/(^| )(lít|l)$/i,'$1L').replace(/(^| )(Viên|Cục|Gói|Hộp|Chai|Lon|Bịch|Túi)$/,function(m,a,u){return a+u.toLowerCase()})}
 function gon(t){var L=t.split('\n'),h=L[0].match(/^(CH [^:]+):(?: \(số bán ngày (\d\d\/\d\d)\/\d{4}\))?$/);if(!h)return t;
