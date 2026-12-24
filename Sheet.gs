@@ -29,7 +29,11 @@ function KHO_sheet(t,q){
       var cuoi=Math.round((Number(r[a])+Number(r[n]||0)-o.xuat)*1000)/1000;
       if(isNaN(cuoi))return;
       s.getRange(o.row,x+1).setValue(o.xuat);
-      if(!F[i][c])s.getRange(o.row,c+1).setValue(cuoi);
+      var oc=s.getRange(o.row,c+1);
+      if(!F[i][c])oc.setValue(cuoi);
+      else{SpreadsheetApp.flush();
+        /* công thức có sẵn đang để trống (vd vì ô Nhập trống) thì thay bằng Đầu + Nhập - Xuất */
+        if(oc.getDisplayValue()==='')oc.setFormula('='+s.getRange(o.row,a+1).getA1Notation()+'+N('+s.getRange(o.row,n+1).getA1Notation()+')-N('+s.getRange(o.row,x+1).getA1Notation()+')')}
       xong++;
     });
     return xong;
