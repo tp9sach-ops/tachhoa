@@ -1,5 +1,7 @@
 /* Bỏ chữ "ưu tiên" và dấu ( ) trong phần đặt hàng. */
 (function(){
+/* dòng tên nhóm cuộn theo bảng, không ghim lên đầu (tránh chồng chữ) */
+var s=document.createElement('style');s.textContent='#nh-card th[colspan]{position:static}';document.head.appendChild(s);
 function gon(t){return t.split('\n').filter(function(l){return l.indexOf('★')!==0}).map(function(l){
  l=l.replace(/^(\d+\. .+?) (…|-?[\d.,]+) ([^\d()]+?) \( tồn ([^|]+?)(?: \| bán (.+?))? \)$/,function(m,a,d,u,t,b){return a+': đặt '+d+' '+u+' - tồn '+t+(b?' - bán '+b:'')})
   .replace(/^(\d+\. .+?) \( bán (.+?) \)$/,'$1: bán $2').replace(/\s*\(\s*/g,' - ').replace(/\s*\)/g,'');
