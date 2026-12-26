@@ -7,7 +7,7 @@ if(CAT['6TQNQYSERAAM'])CAT['6TQNQYSERAAM'].off=true;
 /* [mã, đơn vị lớn, đơn vị chính, hệ số] */
 var QD=[['3TKJ48RGZPAJ','HOP','GR',454],['NVLDECUOIMIX','BICH','GR',330],['A57JHSNLAB77','CHAI','GR',640],['739R4NTRCEAY','BICH','GR',2000],['4XA7A3GND6BR','BAO','GR',20000],['J37HYPZ49AK9','BICH','GR',153],['NVLBOTMATCHA','BICH','KG',1],['NVLCONBOCUOI','HOP','VIEN',1]];
 D.qd=QD.concat(D.qd.filter(function(x){return !QD.some(function(q){return q[0]===x[0]&&q[1]===x[1]&&q[2]===x[2]})}));
-D.donvi.BAO='Bao';QD.forEach(function(q){if(CAT[q[0]])CAT[q[0]].us=null});
+D.donvi.BAO='Bao';D.donvi.BOC='Bọc';QD.forEach(function(q){if(CAT[q[0]])CAT[q[0]].us=null});
 var MD='7KYM5QBAMKAS 6PNUVLNVK2B6 3BUUPDRPESAT 5YDTMM7ZUFAF 3YDTRH63ATA8 NVLPHOMAIVIEN 4Z66AH5YAMB8 NVLPHALE NVLJERRY 3A9VUM43LTB8 NVLSOTTM NVLDUONG 7BX2NKAZWXAX 3JRT5LG94TAE 4JHD5DBCABBL'.split(' ');
 /* thứ tự ưu tiên mặc định, sửa được trên web */
 var UT='3JRT5LG94TAE 3BUUPDRPESAT 7KYM5QBAMKAS 6PNUVLNVK2B6 5YDTMM7ZUFAF 7BX2NKAZWXAX NVLPHOMAIVIEN NVLPHALE 4Z66AH5YAMB8 NVLJERRY 3A9VUM43LTB8 NVLSOTTM 739R4NTRCEAY NVLDUONG'.split(' ');
@@ -126,13 +126,19 @@ function sapXep(){var d=dlg('<h3>Thứ tự ưu tiên</h3><small>Giữ ☰ để
 /* ---- dán tin Zalo ---- */
 var AL={};[['7KYM5QBAMKAS','ts tt,tt,ts truyen thong'],['6PNUVLNVK2B6','nhai,ts olong nhai'],['3BUUPDRPESAT','olong,ts olong'],['5YDTMM7ZUFAF','gao,ts gao'],['7BX2NKAZWXAX','ttc,tra trai cay'],['4Z66AH5YAMB8','thach dua,thach la dua'],['NVLPHALE','thach pha le'],['3YDTRH63ATA8','hat sen'],['NVLPHOMAIVIEN','pmv,pho mai vien'],['3A9VUM43LTB8','pho mai tuoi'],['NVLJERRY','jerry,khuc bach jerry'],['NVLSOTTM','trung muoi,sot trung muoi'],['NVLDUONG','nuoc duong'],['3JRT5LG94TAE','ca phe pha san'],['4JHD5DBCABBL','nho tuoi'],['CCDCLYNHUANHAM700','ly nham,ly nhua nham,ly nham 700,ly nham 700ml'],['7NWUBDFXFRBJ','ly nham 550,ly nham 550ml'],['3WFM3Y78Z3BR','nap nham,nap nhua nham'],['9YM7ZH93JPBU','nap nham 500,nap nham 500ml'],['NVL3Q','tran chau trang'],['3TKJ48RGZPAJ','rich'],['NVLNUOCDUA','nuoc dua'],['78DCN7NXL2BB','hop topping 2oz']].forEach(function(a){a[1].split(',').forEach(function(k){AL[k]=a[0]})});
 function match(n,al){var k=nz(n).replace(/^chan chau/,'tran chau');if(al[k])return al[k];if(AL[k])return AL[k];var w=k.split(' '),best='',sc=0;Object.keys(CAT).filter(dung).forEach(function(c){var x=nz(nm(c)).split(' '),h=w.filter(function(t){return x.indexOf(t)>=0}).length,s=h/Math.max(w.length,x.length);if(s>sc){sc=s;best=c}});return sc>=0.5?best:''}
-var RE=/(\d+(?:[.,]\d+)?)\s*(kg\s*(?:\d+\s*g?)?|gr|g|lít|ml|l|viên|v|túi|gói|bịch|hộp|chai|cục|khay|trái|lon|cuộn|cây|cái|thùng|bao)(?![a-zà-ỹ])/i;
+var RE=/(\d+(?:[.,]\d+)?)\s*(kg\s*(?:\d+\s*g?)?|gr|g|lít|ml|l|viên|v|túi|gói|bịch|hộp|chai|cục|khay|trái|lon|cuộn|cây|cái|thùng|bao|bọc|bình)(?![a-zà-ỹ])/i;
 function amount(m){var q=pn(m[1]),u=nz(m[2]);if(u.indexOf('kg')===0){var x=u.slice(2).trim(),d=parseInt(x,10);if(d)return [q*1000+(/g$/.test(x)?d:d*Math.pow(10,3-String(d).length)),['GR']];return [q*1000,['GR']]}
- var M={l:['ML',1000],lit:['ML',1000],ml:['ML'],g:['GR'],gr:['GR'],vien:['VIEN'],v:['VIEN'],tui:['BICH'],goi:['BICH'],bich:['BICH'],hop:['HOP'],chai:['CHAI'],cuc:['CUC'],khay:['KHAY'],trai:['TRAI'],lon:['LON'],cuon:['CUON'],cay:['CAY'],cai:['CAI'],thung:['THUNG'],bao:['BAO']}[u];
+ var M={l:['ML',1000],lit:['ML',1000],ml:['ML'],g:['GR'],gr:['GR'],vien:['VIEN'],v:['VIEN'],tui:['BICH'],goi:['BICH'],bich:['BICH'],hop:['HOP'],chai:['CHAI'],cuc:['CUC'],khay:['KHAY'],trai:['TRAI'],lon:['LON'],cuon:['CUON'],cay:['CAY'],cai:['CAI'],thung:['THUNG'],bao:['BAO'],boc:['BOC'],binh:['BINH']}[u];
  return [q*(M[1]||1),M[0]==='VIEN'?['VIEN','CUC','MIENG']:[M[0]]]}
 function unitFor(c,alts){for(var i=0;i<alts.length;i++){var a=alts[i],us=V.units(c);for(var j=0;j<a[1].length;j++){var h=us.filter(function(x){return V.norm(x.u)===a[1][j]})[0];if(h){
    if(a[1][0]==='ML'&&a[0]>=1000){var l=us.filter(function(x){return x.u==='LIT'})[0];if(l)return [a[0]/1000,'LIT',1]}return [a[0],h.u,1]}}}
+ /* lon, hộp, bịch, gói... chỉ là cách gọi bao bì: mã chỉ có một loại bao bì thì hiểu là loại đó. Thùng, cây, cuộn không nằm trong nhóm này. */
+ var w=alts[0][1][0];
+ if(BB.indexOf(w)>=0){var L=V.units(c).filter(function(x){return BB.indexOf(V.norm(x.u))>=0});
+  if(L.length>1&&['BICH','GOI','BOC'].indexOf(w)>=0)L=L.filter(function(x){return ['BICH','GOI'].indexOf(V.norm(x.u))>=0});
+  if(L.length===1)return [alts[0][0],L[0].u,1,w]}
  return [alts[0][0],V.units(c)[0].u,0]}
+var BB=['LON','HOP','BICH','GOI','BOC','CHAI','BINH'];
 function gia(c,u){var p=null,t='';(window.KK_GIANHAP||[]).forEach(function(r){if(r[0]===c&&String(r[3])>=t&&V.units(c).some(function(x){return V.norm(x.u)===V.norm(r[1])})){t=String(r[3]);p=r[2]/V.toBase(c,r[1],1)}});
  if(p==null){var a=(window.KK_GIA||{})[c];if(a&&a[0])p=a[0][1]/V.toBase(c,a[0][0],1)}return p==null?0:Math.round(p*V.f(c,u)*100)/100}
 /* một dòng nhiều món: "Ly nhám: 6 thùng + 1 thùng nắp", "trân châu trắng 1 thùng, rich 1 thùng" */
@@ -147,7 +153,7 @@ function parse(txt,al){var shop=cn,out=[],skip=[];txt.split('\n').forEach(functi
   /* "nắp" đứng sau "Ly nhám" nghĩa là "nắp nhám" */
   if(/^nắp$/i.test(name)&&/^ly\s/i.test(truoc))name=truoc.replace(/^ly/i,'Nắp');
   truoc=name;var alts=[amount(m)],p=P.length===1&&par.match(RE),r={cn:shop,raw:name,c:match(name,al),alts:alts};if(p)alts.push(amount(p));fill(r);out.push(r)})});return {rows:out,skip:skip}}
-function fill(r){r.thieu='';if(!r.c){r.q=r.alts[0][0];r.u='';r.g=0;r.ok=0;return}var x=unitFor(r.c,r.alts);r.q=x[0];r.u=x[1];r.ok=x[2];r.g=gia(r.c,r.u);
+function fill(r){r.thieu='';r.doi='';if(!r.c){r.q=r.alts[0][0];r.u='';r.g=0;r.ok=0;return}var x=unitFor(r.c,r.alts);r.q=x[0];r.u=x[1];r.ok=x[2];r.g=gia(r.c,r.u);r.doi=x[3]||'';
  /* tin ghi đơn vị mà mã chưa có quy đổi: không được tự coi là đơn vị chuẩn */
  if(!x[2])r.thieu=r.alts[0][1][0]||''}
 /* quy cách tự khai "1 thùng = ? đơn vị chuẩn", lưu chung bằng sự kiện qz {map:{'mã|ĐVT':hệ số}} */
@@ -158,7 +164,7 @@ function zl(){var qz={};(window.E||[]).forEach(function(e){if(e.t==='qz')for(var
  var DOC=0;
  function table(){var all=Object.keys(CAT).filter(dung).sort(function(a,b){return nm(a).localeCompare(nm(b),'vi')});
   $('#kq',d).innerHTML=[0,1].map(function(i){var L=R.filter(function(r){return r.cn===i});if(!L.length&&!(DOC&&!R.length&&i===cn))return '';
-  return '<h4>'+CH[i]+'</h4>'+L.map(function(r){var k=R.indexOf(r);return '<div data-k="'+k+'" style="border-top:1px solid var(--ln);padding:8px 0"><small>Tin ghi: '+esc(r.raw)+(r.ok?'':' · <b class="warnx">'+(r.c&&r.thieu?'chưa có quy đổi, tin ghi '+num(r.alts[0][0])+' '+esc(V.name(r.thieu)):'cần kiểm tra hàng / đơn vị')+'</b>')+'</small><select data-f="c" style="width:100%"><option value="">— chọn hàng —</option>'+all.map(function(c){return '<option value="'+c+'"'+(c===r.c?' selected':'')+'>'+esc(nm(c))+'</option>'}).join('')+'</select>'+
+  return '<h4>'+CH[i]+'</h4>'+L.map(function(r){var k=R.indexOf(r);return '<div data-k="'+k+'" style="border-top:1px solid var(--ln);padding:8px 0"><small>Tin ghi: '+esc(r.raw)+(r.ok?'':' · <b class="warnx">'+(r.c&&r.thieu?'chưa có quy đổi, tin ghi '+num(r.alts[0][0])+' '+esc(V.name(r.thieu)):'cần kiểm tra hàng / đơn vị')+'</b>')+(r.doi?' · hiểu '+esc(V.name(r.doi))+' = '+esc(V.name(r.u)):'')+'</small><select data-f="c" style="width:100%"><option value="">— chọn hàng —</option>'+all.map(function(c){return '<option value="'+c+'"'+(c===r.c?' selected':'')+'>'+esc(nm(c))+'</option>'}).join('')+'</select>'+
    '<div style="display:flex;gap:6px">SL<input data-f="q" inputmode="decimal" style="width:64px" value="'+r.q+'"><select data-f="u">'+(r.c?opts(r.c,r.u):'')+'</select>Giá<input data-f="g" inputmode="decimal" style="width:88px" value="'+r.g+'"></div>'+quyCach(r)+'<div class="nc-ka">'+(ql?'<button data-a="n'+k+'">+ SP mới</button>'+(r.c?'<button data-a="s'+k+'">Sửa / xóa SP</button>':''):'')+'<button data-a="d'+k+'" style="color:var(--bad)">Bỏ dòng</button></div></div>'}).join('')+
    '<div class="nc-ka"><button data-a="a'+i+'">+ Thêm dòng</button><button class="pri" data-a="f'+i+'">Xuất file nhập mua '+CH[i]+'</button></div>'}).join('')+(BQ.length?'<p><small>Bỏ qua: '+BQ.map(esc).join('; ')+'</small></p>':'')}
  d.onchange=function(e){var f=e.target.dataset.f;if(!f)return;var r=R[e.target.closest('[data-k]').dataset.k],v=e.target.value;
@@ -167,7 +173,7 @@ function zl(){var qz={};(window.E||[]).forEach(function(e){if(e.t==='qz')for(var
    if(f==='hu')return;
    napQz(m);post({t:'qz',map:m});R.forEach(function(x){if(x.c===r.c&&x.thieu===u){fill(x);x.ok=1}});return table()}
   if(f==='c'){r.c=v;fill(r);r.ok=v?1:0;if(v&&!r.them)learn[nz(r.raw)]=v;return table()}
-  if(f==='u'){r.u=v;r.g=gia(r.c,v);r.ok=1;r.thieu='';return table()}r[f]=pn(v)||0;if(f==='q'){r.thieu='';r.ok=1;table()}};
+  if(f==='u'){r.u=v;r.g=gia(r.c,v);r.ok=1;r.thieu='';r.doi='';return table()}r[f]=pn(v)||0;if(f==='q'){r.thieu='';r.doi='';r.ok=1;table()}};
  /* thêm / sửa / xóa sản phẩm ngay trong phiếu, giữ nguyên các dòng đang làm */
  function suaSP(r,moi){window.SP.mo({c:moi?'':r.c,ten:moi&&!r.them?r.raw:'',u:(r.alts[0][1]||[])[0],cb:function(c){
    R.forEach(function(x){
