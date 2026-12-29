@@ -35,3 +35,5 @@ document.addEventListener('click',function(e){if(e.target.closest('[data-g]'))re
  [].some.call(M.querySelectorAll('#ck-t [data-cq]'),function(i){if(i.dataset.cq!==d.dataset.toi)return false;i.closest('tr').style.display='';i.scrollIntoView({block:'center'});i.focus({preventScroll:true});return true})},true);
 new MutationObserver(ve).observe(M,{childList:true,subtree:true});ve();
 })();
+
+;(function(){var s=document.createElement('script');s.src='trasua.js?_='+Date.now();document.body.appendChild(s)})();
