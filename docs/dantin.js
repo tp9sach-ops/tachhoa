@@ -7,7 +7,7 @@ function doc(){try{var x=JSON.parse(localStorage.getItem(kho()));return x&&Array
 var D=doc();
 function luu(){try{localStorage.setItem(kho(),JSON.stringify(D))}catch(z){}}
 function tachSL(s){var p={o:'',t:'',b:'',gc:''},m=s.match(/^([^(]*?)\s*(?:\(([^)]*)\)?)?\s*([^()]*)$/);
-  if(!m){p.o=s;return p}p.o=m[1].trim();var la=[];
+  if(!m||s.indexOf('(')<0){p.o=s.replace(/[\s.,;]+$/,'');return p}p.o=m[1].trim();var la=[];
   (m[2]||'').split(/;|,(?!\d)/).forEach(function(x){x=x.trim();if(!x)return;var k=x.match(/^(tồn|bán)(?:\s+kho)?\s*:?\s*(.*)$/i);
     if(!k)la.push(x);else p[k[1].toLowerCase()==='tồn'?'t':'b']=k[2].trim()});
   var sau=(m[3]||'').replace(/^[\s.,;]+|[\s.,;]+$/g,'');if(sau)la.push(sau);p.gc=la.join(', ');return p}
@@ -61,6 +61,7 @@ function gom(text){var s={},loi=[],moiHang=[],so=0;
   phan(text).forEach(function(k){loi=loi.concat(k.la);k.dong.forEach(function(r){
     var x=timHang(r.n),c=x?x.c:'dan:'+khoaTen(r.n),ts=!!(x&&x.ts),q=r.o?sl(r.o,ts):null,t=r.t?sl(r.t,ts):null,b=r.b?sl(r.b,ts):null;
     if(!q&&!(ts&&!r.o&&t&&b)){loi.push(r.n+': '+(r.o||'thiếu số order'));return}
+    if(!ts&&x&&q&&q.u===''&&!/^(ML|GR|KG|L|LIT)$/.test(x.u))q.u=x.u; /* số không ghi đơn vị: hàng đếm cái lấy đơn vị danh mục */
     so++;
     if(!ts&&!+q.v.replace(',','.'))return; /* không order thì không đưa vào tin tổng */
     if(!x&&!moiHang.some(function(m){return m.c===c}))moiHang.push({c:c,n:r.n,u:q.u});
