@@ -39,13 +39,13 @@ function save(){try{localStorage.setItem(key(),JSON.stringify({d:today(),s:S}))}
 function lit(o,k){var v=num(o[k],o[k+'u']);return v==null?null:o[k+'u']==='ML'?v/1000:v}
 /* trà sữa: ngày mai = số bán + 4 L - tồn; order thêm = số order thêm */
 function cot(x){var v=x.n.replace(/^trà sữa\s*/i,'').replace(/olong/i,'ô long');return 'Cốt trà '+(v==='gạo'?'gạo rang':v)}
-function tinh(o){var can;if(st.mode==='mai'){var t=lit(o,'t'),b=lit(o,'b');if(t==null||b==null)return null;can=Math.max(0,b+4-t)}else{can=lit(o,'o');if(can==null)return null}
+function tinh(o){var can;if(st.mode==='mai'&&!o.dan){var t=lit(o,'t'),b=lit(o,'b');if(t==null||b==null)return null;can=Math.max(0,b+4-t)}else{can=lit(o,'o');if(can==null)return null}
  return {can:can,bich:Math.max(0,Math.ceil(can/ME-1e-9))}}
 function goiY(o,c){var r=tinh(o);if(!r)return st.mode==='mai'?'Nhập số tồn và số bán để xem gợi ý':'Nhập số lượng cần order thêm';
- return (st.mode==='mai'?'Gợi ý order (bán + 4 L − tồn): ':'Order thêm: ')+'<b>'+vn(r.can)+' L</b><br>'+(r.bich?'🍵 '+cot(ITEMS.filter(function(x){return x.c===c})[0])+': <b>'+r.bich+'</b> bịch<br>🥛 Cốt sữa: <b>'+r.bich+'</b> bịch<br><small>Pha được '+vn(r.bich*ME)+' L</small>':'Tồn đủ, không cần order')}
+ return (o.dan?'Order theo tin: ':st.mode==='mai'?'Gợi ý order (bán + 4 L − tồn): ':'Order thêm: ')+'<b>'+vn(r.can)+' L</b><br>'+(r.bich?'🍵 '+cot(ITEMS.filter(function(x){return x.c===c})[0])+': <b>'+r.bich+'</b> bịch<br>🥛 Cốt sữa: <b>'+r.bich+'</b> bịch<br><small>Pha được '+vn(r.bich*ME)+' L</small>':'Tồn đủ, không cần order')}
 function row(x,k,label){var o=S[x.c];return '<label class="r"><span>'+label+'</span><input inputmode="decimal" data-c="'+x.c+'" data-k="'+k+'" value="'+e(o[k]||'')+'"><select aria-label="Đơn vị '+label+'" data-c="'+x.c+'" data-k="'+k+'u">'+units(x).map(function(u){return '<option value="'+u+'"'+(o[k+'u']===u?' selected':'')+'>'+un(u)+'</option>'}).join('')+'</select></label>'}
 function the(x){var on=!!S[x.c],h='<div class="it'+(on?' on':'')+'"><button data-pick="'+x.c+'"><span>'+e(x.n)+'</span><span>'+(on?'✕':'＋')+'</span></button>';
- if(on){h+='<div class="f">'+row(x,'t','Tồn kho')+(st.mode==='mai'?row(x,'b','Số bán'):'')+(x.ts&&st.mode==='mai'?'':row(x,'o','Cần order'))+(x.ts?'<div class="sg" id="s_'+x.c+'">'+goiY(S[x.c],x.c)+'</div>':'')+'</div>'}return h+'</div>'}
+ if(on){h+='<div class="f">'+row(x,'t','Tồn kho')+(st.mode==='mai'&&(!S[x.c].dan||S[x.c].b)?row(x,'b','Số bán'):'')+(x.ts&&st.mode==='mai'&&!S[x.c].dan?'':row(x,'o','Cần order'))+(x.ts?'<div class="sg" id="s_'+x.c+'">'+goiY(S[x.c],x.c)+'</div>':'')+'</div>'}return h+'</div>'}
 function list(){var q=nz(st.q.trim()),L=ITEMS.filter(function(x){if(st.g==='sel')return !!S[x.c];if(q){var n=nz(x.n);return q.length===1?n.split(/[^a-z0-9]+/).some(function(w){return w.indexOf(q)===0}):n.indexOf(q)>=0}return st.g==='all'||x.g===st.g});
  $('l').innerHTML=G.map(function(g){var a=L.filter(function(x){return x.g===g[0]});return a.length?'<h3>'+g[1]+' '+g[2]+'</h3>'+a.map(the).join(''):''}).join('')||'<p>Không có hàng phù hợp.</p>';
  $('n').textContent=Object.keys(S).length}
