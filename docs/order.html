@@ -41,7 +41,7 @@ function lit(o,k){var v=num(o[k],o[k+'u']);return v==null?null:o[k+'u']==='ML'?v
 function tinh(o){var can;if(st.mode==='mai'){var t=lit(o,'t'),b=lit(o,'b');if(t==null||b==null)return null;can=Math.max(0,b+4-t)}else{can=lit(o,'o');if(can==null)return null}
  return {can:can,bich:Math.max(0,Math.ceil(can/ME-1e-9))}}
 function goiY(o){var r=tinh(o);if(!r)return st.mode==='mai'?'Nhập số tồn và số bán để xem gợi ý':'Nhập số lượng cần order thêm';
- return (st.mode==='mai'?'Gợi ý order (bán + 4 L − tồn): ':'Order thêm: ')+'<b>'+vn(r.can)+' L</b><br>'+(r.bich?'<b>'+r.bich+'</b> bịch cốt trà · <b>'+r.bich+'</b> bịch cốt sữa<br><small>Pha được '+vn(r.bich*ME)+' L</small>':'Tồn đủ, không cần order')}
+ return (st.mode==='mai'?'Gợi ý order (bán + 4 L − tồn): ':'Order thêm: ')+'<b>'+vn(r.can)+' L</b><br>'+(r.bich?'🍵 Cốt trà: <b>'+r.bich+'</b> bịch<br>🥛 Cốt sữa: <b>'+r.bich+'</b> bịch<br><small>Pha được '+vn(r.bich*ME)+' L</small>':'Tồn đủ, không cần order')}
 function row(x,k,label){var o=S[x.c];return '<label class="r"><span>'+label+'</span><input inputmode="decimal" data-c="'+x.c+'" data-k="'+k+'" value="'+e(o[k]||'')+'"><select aria-label="Đơn vị '+label+'" data-c="'+x.c+'" data-k="'+k+'u">'+units(x).map(function(u){return '<option value="'+u+'"'+(o[k+'u']===u?' selected':'')+'>'+un(u)+'</option>'}).join('')+'</select></label>'}
 function the(x){var on=!!S[x.c],h='<div class="it'+(on?' on':'')+'"><button data-pick="'+x.c+'"><span>'+e(x.n)+'</span><span>'+(on?'✕':'＋')+'</span></button>';
  if(on){h+='<div class="f">'+row(x,'t','Tồn kho')+(st.mode==='mai'?row(x,'b','Số bán'):'')+(x.ts&&st.mode==='mai'?'':row(x,'o','Cần order'))+(x.ts?'<div class="sg" id="s_'+x.c+'">'+goiY(S[x.c])+'</div>':'')+'</div>'}return h+'</div>'}
@@ -53,11 +53,11 @@ function tin(){var now=new Date(),giao=new Date(today()+'T00:00:00Z');if(st.mode
  var t=(st.mode==='mai'?'📦 ORDER NGÀY MAI':'⚡ ORDER THÊM')+' · TÁCH HOA\n🏪 '+CH[st.cn]+'\n📅 '+(st.mode==='mai'?'Giao ngày ':'Ngày ')+d+' · lập '+now.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Ho_Chi_Minh'})+'\n'+line;
  G.forEach(function(g){var a=ITEMS.filter(function(x){return x.g===g[0]&&S[x.c]});if(!a.length)return;t+='\n\n'+g[1]+' '+g[2].toUpperCase();
   a.forEach(function(x,i){var o=S[x.c],info=[];['t','b'].forEach(function(k){if(k==='b'&&st.mode!=='mai')return;var v=num(o[k],o[k+'u']);if(v!=null)info.push((k==='t'?'Tồn ':'Bán ')+vn(v)+' '+un(o[k+'u']))});
-   t+='\n'+(i+1)+'. '+x.n;
-   if(x.ts){var r=tinh(o);if(!r){thieu.push(x.n);return}tong+=r.bich;t+=r.bich?'\n   ✅ '+r.bich+' bịch cốt trà + '+r.bich+' bịch cốt sữa\n   Cần '+vn(r.can)+' L · pha '+vn(r.bich*ME)+' L':'\n   ✔️ Tồn đủ, không order'}
+   t+=(i?'\n':'')+'\n'+(i+1)+'. '+x.n;
+   if(x.ts){var r=tinh(o);if(!r){thieu.push(x.n);return}tong+=r.bich;t+=r.bich?'\n   🍵 Cốt trà: '+r.bich+' bịch\n   🥛 Cốt sữa: '+r.bich+' bịch\n   Cần '+vn(r.can)+' L · pha '+vn(r.bich*ME)+' L':'\n   ✔️ Tồn đủ, không order'}
    else{var q=num(o.o,o.ou);if(q==null){thieu.push(x.n);return}t+='\n   ✅ Order: '+vn(q)+' '+un(o.ou)}
    if(info.length)t+='\n   ('+info.join(' · ')+')'})});
- if(tong)t+='\n\n'+line+'\n🧾 TỔNG CỐT\n• Cốt trà: '+tong+' bịch\n• Cốt sữa: '+tong+' bịch';
+ if(tong)t+='\n\n'+line+'\n🧾 TỔNG CỐT\n🍵 Cốt trà: '+tong+' bịch\n🥛 Cốt sữa: '+tong+' bịch';
  return {t:t,thieu:thieu}}
 function go(p){st.p=p;ve();scrollTo(0,0)}
 function ve(){var m=$('m'),p=st.p;$('b').innerHTML='';
