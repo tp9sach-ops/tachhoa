@@ -88,7 +88,7 @@ function zalo(){var s=state(),b=s.ban[cn],cot={},sua=0;var t=CH[cn]+':'+(b?' (s�
  var g=laTS(r.c)&&goiYTS(r);if(!g)return d;
  if(!g.me)return d+'\n   ✔️ Tồn đủ, không cần order';
  var k=cotTra(r.c);cot[k]=(cot[k]||0)+g.me;sua+=g.me;
- return d+'\n   👉 Gợi ý order: '+lit(g.ml)+'\n   🍵 '+k+': '+g.me+' bịch\n   🥛 Cốt sữa: '+g.me+' bịch\n   Pha được '+lit(g.me*ME)}).join('\n');
+ return d+'\n   👉 Gợi ý order'+(r.tb==null?' (chưa trừ tồn)':'')+': '+lit(g.ml)+'\n   🍵 '+k+': '+g.me+' bịch\n   🥛 Cốt sữa: '+g.me+' bịch\n   Pha được '+lit(g.me*ME)}).join('\n');
  if(sua)t+='\n\n🧾 TỔNG CỐT\n'+Object.keys(cot).map(function(k){return '🍵 '+k+': '+cot[k]+' bịch'}).join('\n')+'\n🥛 Cốt sữa: '+sua+' bịch\nTổng pha: '+lit(sua*ME);
  return t}
 function ghiChu(){var x=SH[cn];if(!x)return 'Đang đọc tồn từ trang tính…';if(x.chua)return 'Chưa lưu link trang tính cho cửa hàng này.';if(x.loi)return 'Không đọc được trang tính: '+x.loi;return 'Tồn = tồn đầu + nhập − xuất, trang tính ngày '+x.ngay+'.'}

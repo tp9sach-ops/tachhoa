@@ -23,14 +23,16 @@ function doi(ten,so,dvi){var goc=so+' '+dv(dvi),V=window.DV,N=window.NH_sheet;if
  return (u&&viet(c,V.toBase(c,u,v),0.005*V.toBase(c,u,1)))||goc}
 /* số bán lấy thẳng từ lần nạp file mới nhất của cửa hàng, không lấy lại số đã làm tròn trên bảng */
 function banNap(cn){var gi={},b=null;(window.E||[]).forEach(function(e){if(e.t==='gi')gi[e.cn+'|'+e.day]=e;else if(e.t==='xgi'){var p=gi[e.cn+'|'+e.day];if(p&&p.id===e.ref)delete gi[e.cn+'|'+e.day]}});
- Object.keys(gi).forEach(function(k){var e=gi[k];if(e.cn===cn&&(!b||e.day>b.day))b=e});var m={};if(b)b.rows.forEach(function(r){m[r[0]]=(m[r[0]]||0)+r[1]});return m}
+ Object.keys(gi).forEach(function(k){var e=gi[k];if(e.cn===cn&&(!b||e.day>b.day))b=e});var m={};if(b)b.rows.forEach(function(r){var c=r[0]==='NVLTSLAI'?'6PNUVLNVK2B6':r[0];m[c]=(m[c]||0)+r[1]});return m}
 function duoi(x){return x.slice(x.indexOf(' ')+1)}
-function gon(t){var L=t.split('\n'),h=L[0].match(/^(CH [^:]+):(?: \(số bán ngày (\d\d\/\d\d)\/\d{4}\))?$/);if(!h)return t;
+function gon(t){var cat=t.indexOf('\n\n🧾'),tong=cat<0?'':t.slice(cat),L=(cat<0?t:t.slice(0,cat)).split('\n'),h=L[0].match(/^(CH [^:]+):(?: \(số bán ngày (\d\d\/\d\d)\/\d{4}\))?$/);if(!h)return t;
  var B=banNap(/NVC/.test(h[1])?1:0);
  function ban(ten,so,dvi){var N=window.NH_sheet,c=N&&window.DV&&N.ma('',ten);return (c&&B[c]!=null&&viet(c,B[c],0.00005))||doi(ten,so,dvi)}
  var G={},thu=[],k='KHÁC',coTon=L.some(function(l){return /\( tồn /.test(l)});
  function them(x){if(!G[k]){G[k]=[];thu.push(k)}G[k].push('• '+x)}
  L.slice(1).forEach(function(l){var m;
+  /* dòng gợi ý order của trà sữa: giữ nguyên, đi theo món ngay trên */
+  if(/^ {3}/.test(l)){if(G[k])G[k][G[k].length-1]+='\n'+l;return}
   if((m=l.match(/^- (.+):$/))){k=m[1].toUpperCase();return}
   if((m=l.match(/^\d+\. (.+?) (…|-?[\d.,]+) ([^\d()]+?) \( tồn (-?[\d.,]+) ([^|]+?)(?: \| bán (.+?))? \)$/))){
    var d=m[2]==='…'?'':doi(m[1],m[2],m[3]),u=d?duoi(d):dv(m[3]),x=m[6]&&m[6].match(/^(\S+) (.+)$/);
@@ -40,7 +42,7 @@ function gon(t){var L=t.split('\n'),h=L[0].match(/^(CH [^:]+):(?: \(số bán ng
   if((m=l.match(/^\d+\. (.+)$/)))them(hoa(m[1])+': chưa có số bán')});
  var r=h[1]+' · '+(coTon?'ĐẶT HÀNG':'SỐ BÁN')+(h[2]?'\n📅 Số bán ngày '+h[2]:'')+(coTon?'\nSL đặt (tồn / bán)':'');
  thu.forEach(function(k){r+='\n\n'+(ICON[k]||'📦')+' '+k+'\n'+G[k].join('\n')});
- return r}
+ return r+tong}
 function dat(el,v){if(el&&el.textContent!==v)el.textContent=v}
 function sua(){var z=document.getElementById('nh-z');if(z&&z.value!==z._gon)z.value=z._gon=gon(z.value);
  [].forEach.call(document.querySelectorAll('#nh-card th[colspan]'),function(h){if(/^(ƯU TIÊN|HÀNG KHÁC)$/.test(h.textContent))h.parentNode.remove()});
