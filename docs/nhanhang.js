@@ -16,7 +16,16 @@ function uutien(){var a=UT;(window.E||[]).forEach(function(e){if(e.t==='ut')a=e.
 function nhom(c){var n=nm(c).toLowerCase();if(/^(cà phê|café)/.test(n))return 'Cà phê';if(/^trà/.test(n))return 'Trà sữa & trà';if(/^(sốt|xốt|đường|sirup|bột|sữa|mứt|kem)/.test(n))return 'Sốt, đường & nguyên liệu';if(/thạch|phô mai|phomai|hạt|trân châu|khúc bạch|bánh/.test(n))return 'Topping';return 'Khác'}
 /* gom cùng nhóm, giữ thứ tự xuất hiện */
 function gom(L){var g=[],m={};L.forEach(function(c){var k=nhom(c);if(!m[k]){m[k]=[];g.push(k)}m[k].push(c)});return [].concat.apply([],g.map(function(k){return m[k]}))}
-function thuTu(sel){var u=uutien();return gom(u).concat(gom(sel.filter(function(c){return dung(c)&&u.indexOf(c)<0})))}
+/* trà sữa lài chính là ô long nhài: không hiện riêng, số bán cộng vào ô long nhài */
+function thuTu(sel){var u=uutien().filter(khongLai);return gom(u).concat(gom(sel.filter(function(c){return dung(c)&&khongLai(c)&&u.indexOf(c)<0})))}
+function khongLai(c){return c!=='NVLTSLAI'}
+/* trà sữa: gợi ý order = số bán + 4 L - tồn; 1 mẻ = 1 bịch cốt trà 3200 ml + 1 bịch cốt sữa 1400 ml */
+var DU=4000,ME=4600;
+function laTS(c){return /^trà sữa/i.test(nm(c))}
+function cotTra(c){var v=nm(c).replace(/^trà sữa\s*/i,'').toLowerCase().replace(/olong/,'ô long');return 'Cốt trà '+(v==='gạo'?'gạo rang':v)}
+function goiYTS(r){var f=V.f(r.c,r.u),ml=TON&&r.ton!=null&&r.dat!=null?r.dat*f:r.ban==null?null:Math.max(0,r.ban*f+DU-Math.max(0,r.tb||0));
+ return ml==null?null:{ml:ml,me:Math.max(0,Math.ceil(ml/ME-1e-6))}}
+function lit(ml){return V.num(ml/1000,2)+' L'}
 function $(s,r){return (r||document).querySelector(s)}
 function nz(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/\./g,'').replace(/[^a-z0-9]+/g,' ').trim()}
 function nm(c){return (CAT[c]||{n:c}).n}
@@ -58,7 +67,7 @@ var TON=true;try{TON=localStorage.getItem('nh_ton')!=='0'}catch(x){}
 function state(){var s={tonDay:[{},{}],list:[null,null],ton:[{},{}],al:{},ban:[null,null]},gi={};(window.E||[]).forEach(function(e){
  if(e.t==='dhl')s.list[e.cn]=e.codes;else if(e.t==='tn')for(var c in e.vals){s.ton[e.cn][c]=e.vals[c];s.tonDay[e.cn][c]=e.day}else if(e.t==='al')for(var k in e.map)s.al[k]=e.map[k];
  else if(e.t==='gi')gi[e.cn+'|'+e.day]=e;else if(e.t==='xgi'){var p=gi[e.cn+'|'+e.day];if(p&&p.id===e.ref)delete gi[e.cn+'|'+e.day]}});
- Object.keys(gi).forEach(function(k){var e=gi[k],i=e.cn;if(!s.ban[i]||e.day>s.ban[i].day){var m={};e.rows.forEach(function(r){m[r[0]]=(m[r[0]]||0)+r[1]});s.ban[i]={day:e.day,m:m}}});return s}
+ Object.keys(gi).forEach(function(k){var e=gi[k],i=e.cn;if(!s.ban[i]||e.day>s.ban[i].day){var m={};e.rows.forEach(function(r){var c=r[0]==='NVLTSLAI'?'6PNUVLNVK2B6':r[0];m[c]=(m[c]||0)+r[1]});s.ban[i]={day:e.day,m:m}}});return s}
 function dvDef(c){var u=V.units(c),v=/thạch|phô mai|phomai/i.test(nm(c))&&u.filter(function(x){return V.norm(x.u)==='VIEN'})[0];if(v)return v.u;var h=u.filter(function(x){return x.u==='LIT'})[0];return h?'LIT':u[0].u}
 function opts(c,cur){return V.units(c).map(function(x){return '<option value="'+x.u+'"'+(x.u===cur?' selected':'')+'>'+esc(V.name(x.u))+'</option>'}).join('')}
 function dlg(h){var d=document.createElement('dialog');d.className='nc-dlg';d.innerHTML=h;document.body.appendChild(d);d.addEventListener('close',function(){d.remove()});d.showModal();return d}
@@ -71,12 +80,17 @@ function rows(){var s=state(),sh=SH[cn];return thuTu(s.list[cn]||MD).map(functio
  if(x&&!(t&&s.tonDay[cn][c]>=sh.day)){u=x.u||dvDef(c);ul=x.label;ton=x.q;if(x.u)tb=x.q*V.f(c,x.u)}
  else{u=t?t[1]:dvDef(c);ul=V.name(u);if(t){ton=t[0];tb=V.toBase(c,u,t[0]);if(o==null&&t[2]!=null)o=t[2]}x=null}
  var f=V.f(c,u),lech=x&&!x.u;
- if(o==null&&TON&&b!=null&&tb!=null)o=Math.ceil(Math.max(0,b-tb)/f*10-1e-6)/10||0;
- return {c:c,u:u,ul:ul,ub:lech?V.name(u):ul,lech:lech,ton:ton,ban:b==null?null:b/f,dat:o}})}
+ if(o==null&&TON&&b!=null&&tb!=null)o=Math.ceil(Math.max(0,laTS(c)?b+DU-Math.max(0,tb):b-tb)/f*10-1e-6)/10||0;
+ return {c:c,u:u,ul:ul,ub:lech?V.name(u):ul,lech:lech,ton:ton,tb:tb,ban:b==null?null:b/f,dat:o}})}
 function tieuDe(r,i,L){var u=uutien(),a=u.indexOf(r.c)>=0,p=i?L[i-1]:null,pa=p&&u.indexOf(p.c)>=0;return {khu:!p||a!==pa?(a?'ƯU TIÊN':'HÀNG KHÁC'):'',nhom:!p||a!==pa||nhom(p.c)!==nhom(r.c)?nhom(r.c):''}}
-function zalo(){var s=state(),b=s.ban[cn];return CH[cn]+':'+(b?' (số bán ngày '+b.day.split('-').reverse().join('/')+')':'')+'\n'+rows().map(function(r,i,L){var h=tieuDe(r,i,L),dau=(h.khu?'\n★ '+h.khu+'\n':'')+(h.nhom?'- '+h.nhom+':\n':''),ban=r.ban==null?'':num(r.ban)+' '+r.ub;
- if(!TON||r.ton==null)return dau+(i+1)+'. '+nm(r.c)+(ban?' ( bán '+ban+' )':'');
- return dau+(i+1)+'. '+nm(r.c)+' '+(r.dat==null?'…':num(r.dat))+' '+r.ul+' ( tồn '+num(r.ton)+' '+r.ul+(ban?' | bán '+ban:'')+' )'}).join('\n')}
+function zalo(){var s=state(),b=s.ban[cn],cot={},sua=0;var t=CH[cn]+':'+(b?' (số bán ngày '+b.day.split('-').reverse().join('/')+')':'')+'\n'+rows().map(function(r,i,L){var h=tieuDe(r,i,L),dau=(h.khu?'\n★ '+h.khu+'\n':'')+(h.nhom?'- '+h.nhom+':\n':''),ban=r.ban==null?'':num(r.ban)+' '+r.ub;
+ var d=!TON||r.ton==null?dau+(i+1)+'. '+nm(r.c)+(ban?' ( bán '+ban+' )':''):dau+(i+1)+'. '+nm(r.c)+' '+(r.dat==null?'…':num(r.dat))+' '+r.ul+' ( tồn '+num(r.ton)+' '+r.ul+(ban?' | bán '+ban:'')+' )';
+ var g=laTS(r.c)&&goiYTS(r);if(!g)return d;
+ if(!g.me)return d+'\n   ✔️ Tồn đủ, không cần order';
+ var k=cotTra(r.c);cot[k]=(cot[k]||0)+g.me;sua+=g.me;
+ return d+'\n   👉 Gợi ý order: '+lit(g.ml)+'\n   🍵 '+k+': '+g.me+' bịch\n   🥛 Cốt sữa: '+g.me+' bịch\n   Pha được '+lit(g.me*ME)}).join('\n');
+ if(sua)t+='\n\n🧾 TỔNG CỐT\n'+Object.keys(cot).map(function(k){return '🍵 '+k+': '+cot[k]+' bịch'}).join('\n')+'\n🥛 Cốt sữa: '+sua+' bịch\nTổng pha: '+lit(sua*ME);
+ return t}
 function ghiChu(){var x=SH[cn];if(!x)return 'Đang đọc tồn từ trang tính…';if(x.chua)return 'Chưa lưu link trang tính cho cửa hàng này.';if(x.loi)return 'Không đọc được trang tính: '+x.loi;return 'Tồn = tồn đầu + nhập − xuất, trang tính ngày '+x.ngay+'.'}
 function bang(){var h=TON?[46,17,17,20]:[72,28];
  return '<div class="tw"><table style="table-layout:fixed;width:100%"><tr>'+(TON?['Hàng','Bán','Tồn','Đặt']:['Hàng','Bán']).map(function(t,k){return '<th style="width:'+h[k]+'%;text-align:'+(k?'right':'left')+'">'+t+'</th>'}).join('')+'</tr>'+rows().map(function(r,i,L){var t=tieuDe(r,i,L),n=h.length;
