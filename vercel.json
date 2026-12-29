@@ -1,5 +1,5 @@
 {
-  "buildCommand": "sed -i 's#</body></html>#<script src=\"nauthem.js\"></script></body></html>#' docs/order.html",
+  "buildCommand": "sed -i 's#</body></html>#<script src=\"nauthem.js\"></script><script src=\"dantin.js\"></script></body></html>#' docs/order.html",
   "outputDirectory": "docs",
   "rewrites": [ { "source": "/order", "destination": "/order.html" } ],
   "redirects": [ { "source": "/order/", "destination": "/order", "permanent": false } ],
