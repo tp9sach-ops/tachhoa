@@ -7,7 +7,7 @@ var SO=[['Phô mai viên','viên','NVLPHOMAIVIEN'],['Thạch pha lê lá dứa',
 ['Cherry','viên','','cherry'],['PMT (phô mai tươi)','viên','3A9VUM43LTB8','pmt'],['Sốt trứng muối','kg','NVLSOTTM'],['Nước đường','L','NVLDUONG'],
 ['Trà sữa truyền thống','L','7KYM5QBAMKAS'],['Trà sữa ô lông nhài','L','6PNUVLNVK2B6'],['Trà sữa ô lông','L','3BUUPDRPESAT'],['Trà sữa gạo rang','L','5YDTMM7ZUFAF'],
 ['Trà trái cây','L','7BX2NKAZWXAX'],['Sen','túi','3YDTRH63ATA8'],['Café','chai','3JRT5LG94TAE'],['Sốt khoai mật','kg','739R4NTRCEAY','khoai mat']];
-var ANH='';
+var ANH='',TB='',dang=false;
 function luu(){try{localStorage.setItem(kho(),JSON.stringify(N))}catch(z){}}
 function chuan(q,u){if(u==='ML')return [q/1000,'L'];if(u==='L'||u==='LIT')return [q,'L'];if(u==='GR')return [q/1000,'kg'];if(u==='KG')return [q,'kg'];return [q,un(u)]}
 function tron(v){return Math.round(v*1000)/1000}
@@ -38,19 +38,30 @@ function bang(){return SO.map(function(d,i){var r=N.r[i],l=[r.lc1,r.lc2].filter(
 function tinNau(){var d=today().split('-').reverse().join('/'),a=[],thieu=[];
   SO.forEach(function(x,i){var k=canNau(N.r[i]);if(k===null)thieu.push(x[0]);else if(k>0)a.push((a.length+1)+'. '+x[0]+': '+vn(k)+' '+x[1])});
   return '🔥 NẤU THÊM · TÁCH HOA\n📅 Ngày '+d+'\n━━━━━━━━━━━━━━\n'+(a.length?a.join('\n'):thieu.length?'Chưa có món cần nấu trong số đã nhập':'✔️ Tồn đủ, không cần nấu thêm')+(thieu.length?'\n\n⚠️ Chưa tính được: '+thieu.join(', '):'')}
-function xemAnh(file){if(ANH)URL.revokeObjectURL(ANH);ANH=URL.createObjectURL(file);ve()}
+/* thu nhỏ ảnh, gửi /api/docso, điền cột Tồn cuối; lỗi thì giữ nguyên số đang có */
+function quet(file){if(dang)return;var url=URL.createObjectURL(file),img=new Image();
+  img.onerror=function(){TB='Không mở được ảnh, hãy chọn JPG hoặc PNG.';ve()};
+  img.onload=function(){var k=Math.min(1,2000/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    ANH=url;dang=true;TB='Đang đọc ảnh…';ve();
+    fetch('/api/docso',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({anh:c.toDataURL('image/jpeg',0.85).split(',')[1],hang:SO.map(function(d){return d[0]+' ('+d[1]+')'})})})
+    .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.err||'Lỗi '+r.status);return j})})
+    .then(function(j){var thieu=0;SO.forEach(function(d,i){var v=String(j.so[i]).trim().replace('.',',');if(!/^\d+(,\d+)?$/.test(v)){v='';thieu++}N.r[i].t=v});luu();
+      TB='Đã điền Tồn cuối'+(thieu?', còn '+thieu+' dòng trống cần nhập tay':'')+'. So lại với ảnh, rồi nhập Bán hôm nay.'})
+    .catch(function(z){TB='Chưa quét được: '+z.message+' Bạn nhập tay Tồn cuối theo ảnh.'})
+    .then(function(){dang=false;if(st.p==='nau')ve()})};
+  img.src=url}
 ve=function(){
   if(st.p!=='nau'&&st.p!=='nautin'){goc();
     if(st.p==='home')$('m').insertAdjacentHTML('beforeend','<button class="big" style="background:#2f7d4f" data-nau="mai">🔥 Nấu thêm</button>');
     if(st.p==='zalo'&&A)$('b').querySelector('.bar div').insertAdjacentHTML('beforeend','<button data-nau="'+st.mode+'">🔥 Nấu thêm</button>');
     return}
   $('h').innerHTML='<button data-nb>‹</button><span>Tách Hoa · Nấu thêm</span>';
-  if(st.p==='nau'){$('m').innerHTML='<p><label class="big" style="text-align:center">📷 Mở ảnh sổ để xem khi nhập<input type="file" accept="image/*" id="nf" hidden></label></p>'+
+  if(st.p==='nau'){$('m').innerHTML='<p><label class="big" style="text-align:center">📷 Tải ảnh sổ để quét Tồn cuối<input type="file" accept="image/*" id="nf" hidden></label></p><p id="nb" role="status">'+e(TB)+'</p>'+
     (ANH?'<div style="position:sticky;top:0;max-height:38vh;overflow:auto;background:#eef5f9;z-index:1"><img id="ni" src="'+ANH+'" alt="Ảnh sổ (chạm để phóng to)" style="width:100%"></div>':'')+
     '<p><small>Cần nấu = Order CN1 + Order CN2 + Bán hôm nay − Tồn cuối.</small></p><div id="nl">'+bang()+'</div><button data-nx>Xóa số đã nhập</button>';
     $('b').innerHTML='<div class="bar"><div><button class="pri" data-nok>✅ Xác nhận đúng</button></div></div>'}
   else{$('m').innerHTML='<textarea id="z">'+e(tinNau())+'</textarea>';$('b').innerHTML='<div class="bar"><div><button data-nb>‹ Sửa</button><button class="pri" data-nc>📋 Sao chép gửi Zalo</button></div></div>'}};
-document.addEventListener('change',function(ev){var t=ev.target;if(t.id==='nf'&&t.files[0])xemAnh(t.files[0])});
+document.addEventListener('change',function(ev){var t=ev.target;if(t.id==='nf'&&t.files[0]){quet(t.files[0]);t.value=''}});
 document.addEventListener('input',function(ev){var d=ev.target.dataset;if(d.ni==null||!d.nf)return;N.r[d.ni][d.nf]=ev.target.value;luu();$('nk_'+d.ni).innerHTML=ketQua(+d.ni)});
 document.addEventListener('click',function(ev){if(ev.target.id==='ni'){ev.target.style.width=ev.target.style.width==='100%'?'260%':'100%';return}
   var b=ev.target.closest('button');if(!b)return;var d=b.dataset;
