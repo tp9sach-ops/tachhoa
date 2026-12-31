@@ -83,12 +83,20 @@ function rows(){var s=state(),sh=SH[cn];return thuTu(s.list[cn]||MD).map(functio
  if(o==null&&TON&&b!=null&&tb!=null)o=Math.ceil(Math.max(0,laTS(c)?b+DU-Math.max(0,tb):b-tb)/f*10-1e-6)/10||0;
  return {c:c,u:u,ul:ul,ub:lech?V.name(u):ul,lech:lech,ton:ton,tb:tb,ban:b==null?null:b/f,dat:o}})}
 function tieuDe(r,i,L){var u=uutien(),a=u.indexOf(r.c)>=0,p=i?L[i-1]:null,pa=p&&u.indexOf(p.c)>=0;return {khu:!p||a!==pa?(a?'ƯU TIÊN':'HÀNG KHÁC'):'',nhom:!p||a!==pa||nhom(p.c)!==nhom(r.c)?nhom(r.c):''}}
-function zalo(){var s=state(),b=s.ban[cn],cot={},sua=0;var t=CH[cn]+':'+(b?' (số bán ngày '+b.day.split('-').reverse().join('/')+')':'')+'\n'+rows().map(function(r,i,L){var h=tieuDe(r,i,L),dau=(h.khu?'\n★ '+h.khu+'\n':'')+(h.nhom?'- '+h.nhom+':\n':''),ban=r.ban==null?'':num(r.ban)+' '+r.ub;
+function zalo(){var s=state(),b=s.ban[cn],cot={},sua=0;var R=rows(),TS=R.filter(function(r){return laTS(r.c)}),khoi=0;
+ /* trà sữa gom một khối: số bán của mọi loại trước, sau đó mới đến bịch + gợi ý order */
+ if(TS.length){var at=R.indexOf(TS[0]),khac=R.filter(function(r){return !laTS(r.c)});khac.splice.apply(khac,[at,0].concat(TS));R=khac}
+ var t=CH[cn]+':'+(b?' (số bán ngày '+b.day.split('-').reverse().join('/')+')':'')+'\n'+R.map(function(r,i,L){var h=tieuDe(r,i,L),dau=(h.khu?'\n★ '+h.khu+'\n':'')+(h.nhom?'- '+h.nhom+':\n':''),ban=r.ban==null?'':num(r.ban)+' '+r.ub;
  var d=!TON||r.ton==null?dau+(i+1)+'. '+nm(r.c)+(ban?' ( bán '+ban+' )':''):dau+(i+1)+'. '+nm(r.c)+' '+(r.dat==null?'…':num(r.dat))+' '+r.ul+' ( tồn '+num(r.ton)+' '+r.ul+(ban?' | bán '+ban:'')+' )';
- var g=laTS(r.c)&&goiYTS(r);if(!g)return d;
- if(!g.me)return d+'\n   ✔️ Tồn đủ, không cần order';
- var k=cotTra(r.c);cot[k]=(cot[k]||0)+g.me;sua+=g.me;
- return d+'\n   👉 Gợi ý order'+(r.tb==null?' (chưa trừ tồn)':'')+': '+lit(g.ml)+'\n   🍵 '+k+': '+g.me+' bịch\n   🥛 Cốt sữa: '+g.me+' bịch\n   Pha được '+lit(g.me*ME)}).join('\n');
+ if(!laTS(r.c))return d;
+ var tin=[];if(TON&&r.ton!=null)tin.push('tồn '+num(r.ton)+' '+r.ul);if(ban)tin.push('bán '+ban);
+ d=dau+(i+1)+'. '+nm(r.c)+(tin.length?' ( '+tin.join(' | ')+' )':'');
+ if(++khoi<TS.length)return d;
+ var goi=TS.map(function(r){var g=goiYTS(r);if(!g)return '';
+  if(!g.me)return '• '+nm(r.c)+': ✔️ Tồn đủ, không cần order';
+  var k=cotTra(r.c);cot[k]=(cot[k]||0)+g.me;sua+=g.me;
+  return '• '+nm(r.c)+': '+lit(g.ml)+(r.tb==null?' (chưa trừ tồn)':'')+'\n   🍵 '+k+': '+g.me+' bịch\n   🥛 Cốt sữa: '+g.me+' bịch\n   Pha được '+lit(g.me*ME)}).filter(Boolean);
+ return d+(goi.length?'\n\n👉 ĐẶT THEO BỊCH & GỢI Ý ORDER\n'+goi.join('\n')+'\n':'')}).join('\n');
  if(sua)t+='\n\n🧾 TỔNG CỐT\n'+Object.keys(cot).map(function(k){return '🍵 '+k+': '+cot[k]+' bịch'}).join('\n')+'\n🥛 Cốt sữa: '+sua+' bịch\nTổng pha: '+lit(sua*ME);
  return t}
 function ghiChu(){var x=SH[cn];if(!x)return 'Đang đọc tồn từ trang tính…';if(x.chua)return 'Chưa lưu link trang tính cho cửa hàng này.';if(x.loi)return 'Không đọc được trang tính: '+x.loi;return 'Tồn = tồn đầu + nhập − xuất, trang tính ngày '+x.ngay+'.'}

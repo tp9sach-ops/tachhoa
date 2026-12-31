@@ -53,24 +53,30 @@ function tin(){var now=new Date(),giao=new Date(today()+'T00:00:00Z');if(st.mode
  var d=giao.toISOString().slice(0,10).split('-').reverse().join('/'),tong=0,cots=[],thieu=[],line='━━━━━━━━━━━━━━';
  var t=(st.mode==='mai'?'📦 ORDER NGÀY MAI':'⚡ ORDER THÊM')+' · TÁCH HOA\n🏪 '+CH[st.cn]+'\n📅 '+(st.mode==='mai'?'Giao ngày ':'Ngày ')+d+' · lập '+now.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Ho_Chi_Minh'})+'\n'+line;
  G.forEach(function(g){var a=ITEMS.filter(function(x){return x.g===g[0]&&S[x.c]});if(!a.length)return;t+='\n\n'+g[1]+' '+g[2].toUpperCase();
+  var goi=[];
   a.forEach(function(x,i){var o=S[x.c],info=[];['t','b'].forEach(function(k){if(k==='b'&&st.mode!=='mai')return;var v=num(o[k],o[k+'u']);if(v!=null)info.push((k==='t'?'Tồn ':'Bán ')+vn(v)+' '+un(o[k+'u']))});
-   t+=(i?'\n':'')+'\n'+(i+1)+'. '+x.n;
-   if(x.ts){var r=tinh(o);if(!r){thieu.push(x.n);return}tong+=r.bich;if(r.bich)cots.push('\n🍵 '+cot(x)+': '+r.bich+' bịch');t+=r.bich?'\n   🍵 '+cot(x)+': '+r.bich+' bịch\n   🥛 Cốt sữa: '+r.bich+' bịch\n   Cần '+vn(r.can)+' L · pha '+vn(r.bich*ME)+' L':'\n   ✔️ Tồn đủ, không order'}
+   t+=(i&&!x.ts?'\n':'')+'\n'+(i+1)+'. '+x.n;
+   if(x.ts){var r=tinh(o);if(!r){thieu.push(x.n);return}tong+=r.bich;if(r.bich)cots.push('\n🍵 '+cot(x)+': '+r.bich+' bịch');goi.push('• '+x.n+(r.bich?'\n   🍵 '+cot(x)+': '+r.bich+' bịch\n   🥛 Cốt sữa: '+r.bich+' bịch\n   Cần '+vn(r.can)+' L · pha '+vn(r.bich*ME)+' L':': ✔️ Tồn đủ, không order'));
+    if(info.length)t+=' ('+info.reverse().join(' · ')+')';return}
    else{var q=num(o.o,o.ou);if(q==null){thieu.push(x.n);return}t+='\n   ✅ Order: '+vn(q)+' '+un(o.ou)}
-   if(info.length)t+='\n   ('+info.join(' · ')+')'})});
+   if(info.length)t+='\n   ('+info.join(' · ')+')'});
+  if(goi.length)t+='\n\n👉 ĐẶT THEO BỊCH & GỢI Ý ORDER\n'+goi.join('\n')});
  var than=t.slice(t.indexOf(line)+line.length),dau=t.slice(0,t.indexOf(line));
  if(tong)t+='\n\n'+line+'\n🧾 TỔNG CỐT'+cots.join('')+'\n🥛 Cốt sữa: '+tong+' bịch';
  return {t:t,thieu:thieu,than:than,dau:dau}}
 /* 2 cửa hàng: một danh sách, số lượng 2 nơi cộng lại */
 function tinChung(){var cn=st.cn,cur=S,ds=[{cn:A.cn,S:A.S},{cn:cn,S:cur}],line='━━━━━━━━━━━━━━',cots={},sua=0;
  var t=tin().dau.replace('🏪 '+CH[cn],'🏪 TỔNG 2 CỬA HÀNG: '+CH.join(' + '))+line;
- G.forEach(function(g){var dong=[];ITEMS.filter(function(x){return x.g===g[0]}).forEach(function(x){var co=ds.filter(function(d){return d.S[x.c]});if(!co.length)return;var i=dong.length+1+'. '+x.n;
-   if(x.ts){var bich=0,can=0;co.forEach(function(d){S=d.S;var r=tinh(d.S[x.c]);if(r&&r.bich){bich+=r.bich;can+=r.can}});
-    if(!bich)return dong.push(i+'\n   ✔️ Tồn đủ, không order');cots[cot(x)]=(cots[cot(x)]||0)+bich;sua+=bich;
-    return dong.push(i+'\n   🍵 '+cot(x)+': '+bich+' bịch\n   🥛 Cốt sữa: '+bich+' bịch\n   Cần '+vn(can)+' L · pha '+vn(bich*ME)+' L')}
+ G.forEach(function(g){var dong=[],goi=[];ITEMS.filter(function(x){return x.g===g[0]}).forEach(function(x){var co=ds.filter(function(d){return d.S[x.c]});if(!co.length)return;var i=dong.length+1+'. '+x.n;
+   if(x.ts){var bich=0,can=0,so={};co.forEach(function(d){S=d.S;var o=d.S[x.c],r=tinh(o);if(r&&r.bich){bich+=r.bich;can+=r.can}
+      ['b','t'].forEach(function(k){if(k==='b'&&st.mode!=='mai')return;var v=lit(o,k);if(v!=null)so[k]=(so[k]||0)+v})});
+    var info=[];if(so.b!=null)info.push('Bán '+vn(so.b)+' L');if(so.t!=null)info.push('Tồn '+vn(so.t)+' L');
+    dong.push(i+(info.length?' ('+info.join(' · ')+')':''));
+    if(!bich)return goi.push('• '+x.n+': ✔️ Tồn đủ, không order');cots[cot(x)]=(cots[cot(x)]||0)+bich;sua+=bich;
+    return goi.push('• '+x.n+'\n   🍵 '+cot(x)+': '+bich+' bịch\n   🥛 Cốt sữa: '+bich+' bịch\n   Cần '+vn(can)+' L · pha '+vn(bich*ME)+' L')}
    var sum={};co.forEach(function(d){var o=d.S[x.c],q=num(o.o,o.ou),u=o.ou;if(q==null)return;if(u==='ML'){u='LIT';q/=1000}if(u==='L')u='LIT';if(u==='GR'){u='KG';q/=1000}sum[u]=(sum[u]||0)+q});
    var p=Object.keys(sum).map(function(u){var q=sum[u];if(q<1&&u==='KG')return vn(q*1000)+' g';if(q<1&&u==='LIT')return vn(q*1000)+' ml';return vn(q)+' '+un(u)});if(p.length)dong.push(i+'\n   ✅ Order: '+p.join(' + '))});
-  if(dong.length)t+='\n\n'+g[1]+' '+g[2].toUpperCase()+'\n'+dong.join('\n\n')});
+  if(dong.length)t+='\n\n'+g[1]+' '+g[2].toUpperCase()+'\n'+dong.join(goi.length?'\n':'\n\n')+(goi.length?'\n\n👉 ĐẶT THEO BỊCH & GỢI Ý ORDER\n'+goi.join('\n'):'')});
  S=cur;
  if(sua)t+='\n\n'+line+'\n🧾 TỔNG CỐT'+Object.keys(cots).map(function(k){return '\n🍵 '+k+': '+cots[k]+' bịch'}).join('')+'\n🥛 Cốt sữa: '+sua+' bịch';
  return t}
